@@ -23,13 +23,21 @@ from collections import defaultdict
 from pathlib import Path
 
 # Configuração (caminho da base, ID da equipe, pastas) em config.py
-from config import RAIZ_BASE, ID_EQUIPE, PASTA_RESULTADOS, ATIVIDADES
+from config import RAIZ_BASE, ID_EQUIPE, PASTA_RESULTADOS, PASTA_REPOSITORIO, ATIVIDADES
 
 N_CAMPOS = 129                                # 1 temporal + 64 pares (imag, real)
 PADRAO_TXT = re.compile(r"^csi_data_\d+\.txt$")
-
 ARTIGO_GRAVACOES = 1647
 ARTIGO_PARTICIPANTES = 22
+
+
+def exibir_caminho(caminho):
+    """Caminho relativo ao repositório (igual em qualquer máquina), se estiver dentro dele."""
+    caminho = Path(caminho).resolve()
+    try:
+        return caminho.relative_to(PASTA_REPOSITORIO).as_posix()
+    except ValueError:
+        return str(caminho)
 
 
 def chave_participante(nome):
@@ -174,7 +182,7 @@ def main():
 
     linhas = [
         f"Equipe {ID_EQUIPE} - Seção 1",
-        f"Raiz da base: {raiz}",
+        f"Raiz da base: {exibir_caminho(raiz)}",
         "",
         f"Gravações (TXT) inventariadas ........: {len(inventario)}   (artigo: {ARTIGO_GRAVACOES})",
         f"Pastas de participantes existentes ...: {len(pastas_existentes)}",

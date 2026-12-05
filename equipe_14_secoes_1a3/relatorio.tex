@@ -1,0 +1,758 @@
+% !TeX program = pdflatex
+\RequirePackage{fix-cm}
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{babel}
+\babelprovide[main,import]{brazilian}
+\usepackage[a4paper,margin=18mm,top=19mm,bottom=20mm,headheight=14pt]{geometry}
+\usepackage[table]{xcolor}
+\usepackage{amsmath,graphicx,array,booktabs,caption,fancyhdr,microtype}
+\usepackage{hyperref}
+
+\definecolor{azul}{HTML}{142D43}
+\definecolor{verde}{HTML}{136052}
+\definecolor{cinza}{HTML}{4B6273}
+\definecolor{papel}{HTML}{F0F5F7}
+\hypersetup{
+  colorlinks=true, linkcolor=verde, urlcolor=verde, citecolor=verde,
+  pdftitle={Análise de sinais de CSI e geração de dados sintéticos},
+  pdfauthor={Stephany Castro da Silva e Lahis Gomes de Almeida},
+  pdfsubject={Tópicos em Redes Móveis 2026, Equipe 14, Parte 1}
+}
+\graphicspath{{resultados/figuras/}}
+\captionsetup{font=small,labelfont=bf,labelsep=period,skip=4pt,hypcap=false}
+\AtBeginDocument{\renewcommand{\figurename}{Figura}\renewcommand{\tablename}{Tabela}\renewcommand{\refname}{Referências}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt plus 1pt}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\urlstyle{same}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\scriptsize\bfseries\textcolor{verde}{ANÁLISE DE CSI / PARTE 1}}
+\fancyfoot[L]{\sffamily\footnotesize\textcolor{cinza}{Tópicos em Redes Móveis 2026 / Equipe 14}}
+\fancyfoot[R]{\sffamily\footnotesize\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0.35pt}
+\fancypagestyle{capa}{\fancyhead{}}
+\newcommand{\chamada}[1]{{\sffamily\bfseries\small\color{verde}#1\par}}
+\newcommand{\titulopagina}[2]{%
+  \clearpage
+  \chamada{#1}
+  \section*{\color{azul}#2}
+}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\begin{document}
+\thispagestyle{capa}
+
+\vspace*{56pt}
+\chamada{TÓPICOS EM REDES MÓVEIS 2026  /  TRABALHO FINAL  /  PARTE 1}
+
+{\color{azul}\fontsize{32}{38}\selectfont Análise de sinais de CSI e geração de dados sintéticos\par}
+
+\textbf{Equipe 14} \(\cdot\) Stephany Castro da Silva e Lahis Gomes de Almeida
+
+\textbf{Participantes da base} \(\cdot\) s19, s21 e s22
+
+\vspace*{24pt}
+\subsection*{Objetivo}
+
+Caracterizar as amplitudes de CSI de cinco atividades humanas e investigar o que se preserva ou se altera quando duas gravações de uma mesma pessoa e atividade são recombinadas por EEMD.
+
+\subsection*{Resumo dos resultados}
+
+O inventário confirmou 1.647 gravações de 22 participantes. Para a equipe 14 foram selecionadas 30 gravações, usadas para extrair as amplitudes dos 64 pares de CSI e calcular cinco características do par 20. As faixas das características se sobrepuseram entre as atividades. Foram gerados 15 sinais sintéticos. Em duas duplas, três amostras ficaram abaixo do menor valor registrado nas respectivas séries reais ajustadas.
+
+\vspace*{36pt}
+\begin{minipage}{\linewidth}
+\renewcommand{\arraystretch}{1.23}
+\setlength{\tabcolsep}{4pt}
+\fontsize{8.2}{10.8}\selectfont
+\rowcolors{2}{papel}{white}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr0.337381\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.337381\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.323239\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Base inventariada} & \textbf{Amostra da equipe} & \textbf{Geração sintética} \\
+\midrule
+1.647 gravações / 22 pessoas & 30 gravações / 3 pessoas & 15 séries / 5 atividades \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+
+\titulopagina{1 / INVENTÁRIO}{Organização e integridade da base}
+
+A inspeção percorreu as subpastas dos participantes sob \textbf{Datasets/Activity}, limitando-se aos TXT \textbf{csi\_data\_*.txt} das cinco atividades. Cada TXT representa uma gravação. Cada linha é uma medição de CSI, com um campo temporal e 64 pares de componentes imaginária e real.
+
+A contagem considerou as linhas não vazias. A validação exigiu exatamente 129 valores numéricos finitos separados por vírgulas. O inventário registrou \textbf{1.623.376 linhas não vazias e válidas} em 1.647 gravações, sem falhas de leitura ou formato.
+
+\begin{minipage}{\linewidth}
+\captionof{table}{Número de TXT por participante e atividade. FA = queda, GU = levantar-se, LD = deitar-se, SD = sentar-se, WA = caminhar.}
+\label{tab:1}
+\renewcommand{\arraystretch}{1.23}
+\setlength{\tabcolsep}{4pt}
+\fontsize{7.6}{10.2}\selectfont
+\rowcolors{2}{papel}{white}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr0.210105\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.129296\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.129296\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.129296\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.129296\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.129296\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.141417\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Participante} & \textbf{FA} & \textbf{GU} & \textbf{LD} & \textbf{SD} & \textbf{WA} & \textbf{Total} \\
+\midrule
+s1 & 14 & 15 & 15 & 15 & 15 & 74 \\
+s2 & 15 & 15 & 15 & 15 & 15 & 75 \\
+s3 & 15 & 15 & 15 & 15 & 15 & 75 \\
+s4 & 15 & 15 & 15 & 15 & 15 & 75 \\
+s5 & 15 & 14 & 15 & 15 & 15 & 74 \\
+s6 & 15 & 15 & 15 & 15 & 15 & 75 \\
+s7 & 14 & 15 & 15 & 15 & 15 & 74 \\
+s8 & 15 & 15 & 15 & 15 & 15 & 75 \\
+s9 & 15 & 15 & 15 & 15 & 16 & 76 \\
+s10 & 15 & 15 & 15 & 15 & 15 & 75 \\
+s11 & 15 & 15 & 15 & 15 & 15 & 75 \\
+s12 & 15 & 14 & 14 & 16 & 15 & 74 \\
+s13 & 15 & 15 & 15 & 15 & 15 & 75 \\
+s14 & 15 & 15 & 15 & 16 & 14 & 75 \\
+s15 & 15 & 15 & 15 & 15 & 15 & 75 \\
+s16 & 14 & 15 & 15 & 15 & 15 & 74 \\
+s17 & 15 & 15 & 15 & 15 & 15 & 75 \\
+s19 & 15 & 16 & 16 & 15 & 15 & 77 \\
+s21 & 15 & 15 & 15 & 15 & 15 & 75 \\
+s22 & 15 & 15 & 15 & 15 & 15 & 75 \\
+s23 & 15 & 15 & 15 & 15 & 15 & 75 \\
+s24 & 15 & 15 & 14 & 15 & 15 & 74 \\
+\midrule
+\textbf{Total} & \textbf{327} & \textbf{329} & \textbf{329} & \textbf{332} & \textbf{330} & \textbf{1647} \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+
+{\small O artigo \cite{armenta2025} informa 1.647 gravações e 22 participantes, valores confirmados no ZIP. Há 110 subpastas de participante (22 por atividade), todas com gravações. Os IDs s18 e s20 estão ausentes das cinco pastas da base analisada.\par}
+
+\titulopagina{2 E 3 / SELEÇÃO E AMPLITUDES}{Seleção das gravações e cálculo}
+
+Para cada combinação de participante (s19, s21, s22) e atividade, foram selecionados os dois primeiros TXT válidos em ordem crescente de nome. Nenhum candidato entre os dois primeiros precisou ser desconsiderado ou substituído. O arquivo \textbf{selecao\_30\_gravacoes.csv} identifica as gravações, a ordem de seleção e a quantidade de registros.
+
+As 30 gravações somaram 29.545 registros. Em cada registro, após separar o campo temporal, os componentes imaginário e real de cada par foram convertidos em amplitude por \(\sqrt{\mathrm{Im}^2+\mathrm{Re}^2}\), conforme \textbf{CSI.py} \cite{repositorio}. Cada gravação gerou uma matriz de N \(\times\) 64 amplitudes. O par 20 corresponde às colunas 40 e 41 do TXT, na contagem a partir de 1.
+
+\begin{minipage}{\linewidth}
+\captionof{table}{Verificação do par 20 em uma gravação de ordem 1. A raiz de (\ensuremath{-}25)\textsuperscript{2} + 14\textsuperscript{2} é 28,6531 u.r.}
+\label{tab:2}
+\renewcommand{\arraystretch}{1.23}
+\setlength{\tabcolsep}{4pt}
+\fontsize{8.2}{10.8}\selectfont
+\rowcolors{2}{papel}{white}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr0.389907\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.105053\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.094951\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.105053\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.105053\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.197984\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{TXT (FA/s19)} & \textbf{Linha} & \textbf{Par} & \textbf{Im} & \textbf{Re} & \textbf{Amp. (u.r.)} \\
+\midrule
+csi\_data\_1724809062.txt & 1 & 20 & \ensuremath{-}25 & 14 & 28,6531 \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+
+\subsection*{Leitura dos painéis}
+
+As Figuras 1 a 5 mostram somente as gravações de ordem 1. Para cada participante e atividade, a série do par 20 aparece acima do mapa de calor com os 64 pares da mesma gravação. As séries compartilham limites de 0 a 45 u.r. e os mapas compartilham escala de 0 a 39 u.r. O limite superior da escala de cores é o percentil 99,9, arredondado para cima, das amplitudes dos pares 2 a 64. O par 1 permanece nos mapas e os valores acima de 39 aparecem saturados. O eixo horizontal indica a sequência dos registros recebidos.
+
+\subsection*{Mesma atividade, pessoas diferentes}
+
+Na Fig.~\ref{fig:1} (FA), o par 20 oscilou ao longo das três gravações. Considerando os intervalos completos de s19 (1--990), s21 (1--991) e s22 (1--969), as médias foram 23,99, 18,88 e 16,59 u.r., respectivamente, e os desvios padrão foram 3,85, 1,96 e 1,75 u.r. Em GU (Fig.~\ref{fig:2}), s19 também teve o maior nível médio (27,52 u.r., registros 1--985), seguido de s22 (20,88, 1--990) e s21 (15,12, 1--985).
+
+\subsection*{Mesma pessoa, atividades diferentes}
+
+Para s21, FA (Fig.~\ref{fig:1}, registros 1--991) teve média de 18,88 u.r. e desvio de 1,96. LD (Fig.~\ref{fig:3}, 1--988) teve nível médio menor (13,12) e desvio de 1,80. WA (Fig.~\ref{fig:5}, 1--983) ficou entre ambas em nível (16,27), com maior dispersão (3,53). Em s19, a média subiu de 23,99 em FA (Fig.~\ref{fig:1}, 1--990) para 28,00 em LD (Fig.~\ref{fig:3}, 1--990).
+
+\titulopagina{3 / AMPLITUDES DE CSI}{FA  /  Queda}
+
+\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth]{secao3_painel_1_FA.png}
+\captionof{figure}{Par 20 e mapa de calor dos 64 pares por participante. Em FA, s19 apresentou nível e dispersão maiores no par 20. A faixa 32--38 ficou nula durante toda a gravação de s19.}
+\label{fig:1}
+\end{minipage}
+
+\titulopagina{3 / AMPLITUDES DE CSI}{GU  /  Levantar-se}
+
+\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth]{secao3_painel_2_GU.png}
+\captionof{figure}{Par 20 e mapa de calor dos 64 pares por participante. Em GU, s22 apresentou maior variação local no par 20 entre os registros 701 e 800, entre os blocos completos de 100 registros.}
+\label{fig:2}
+\end{minipage}
+
+\titulopagina{3 / AMPLITUDES DE CSI}{LD  /  Deitar-se}
+
+\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth]{secao3_painel_3_LD.png}
+\captionof{figure}{Par 20 e mapa de calor dos 64 pares por participante. Em LD, a série de s21 permaneceu em uma faixa de amplitudes mais baixa que a de s19.}
+\label{fig:3}
+\end{minipage}
+
+\titulopagina{3 / AMPLITUDES DE CSI}{SD  /  Sentar-se}
+
+\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth]{secao3_painel_4_SD.png}
+\captionof{figure}{Par 20 e mapa de calor dos 64 pares por participante. Em SD, a maior variação por bloco para s21 ocorreu nos registros 201--300. Para s19, ocorreu nos registros 501--600.}
+\label{fig:4}
+\end{minipage}
+
+\titulopagina{3 / AMPLITUDES DE CSI}{WA  /  Caminhar}
+
+\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth]{secao3_painel_5_WA.png}
+\captionof{figure}{Par 20 e mapa de calor dos 64 pares por participante. Em WA, a dispersão local de s19 aumentou do bloco 1--100 para o bloco 301--400.}
+\label{fig:5}
+\end{minipage}
+
+\titulopagina{3 / COMPARAÇÃO TEMPORAL E ENTRE PARES}{Variação ao longo dos registros}
+
+A variação local do par 20 foi avaliada pelo desvio padrão em blocos consecutivos de 100 registros completos, a partir do primeiro. Pontos fora do último bloco completo permanecem visíveis nos gráficos.
+
+\begin{minipage}{\linewidth}
+\captionof{table}{Exemplos dos blocos de menor e maior variabilidade do par 20, em unidades relativas.}
+\label{tab:3}
+\renewcommand{\arraystretch}{1.23}
+\setlength{\tabcolsep}{4pt}
+\fontsize{8.2}{10.8}\selectfont
+\rowcolors{2}{papel}{white}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr0.331320\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.333340\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.333340\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Figura / série} & \textbf{Menor variação} & \textbf{Maior variação} \\
+\midrule
+Fig.~\ref{fig:1} / s19 FA & 501--600 (3,23) & 801--900 (4,25) \\
+Fig.~\ref{fig:2} / s22 GU & 201--300 (1,77) & 701--800 (4,43) \\
+Fig.~\ref{fig:3} / s19 LD & 601--700 (3,74) & 201--300 (5,26) \\
+Fig.~\ref{fig:4} / s21 SD & 701--800 (1,70) & 201--300 (4,64) \\
+Fig.~\ref{fig:5} / s19 WA & 1--100 (2,92) & 301--400 (5,42) \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+
+A maior variação apareceu em posições diferentes conforme a gravação. Em FA de s19 (Fig.~\ref{fig:1}), a posição dos blocos indica apenas onde a amplitude oscilou mais ou menos. O instante da queda exige uma anotação do evento.
+
+\subsection*{Pares constantes, nulos e pouco variáveis}
+
+Na Fig.~\ref{fig:1} (FA, s19, registros 1--990), os pares 1 e 2 permaneceram constantes em 115,28 e 4,00 u.r., respectivamente. Os pares 32 a 38 foram nulos em todos os registros. Na mesma figura, em s21 (1--991), a faixa sempre nula ficou restrita aos pares 36--38. Em s22 (1--969), o par 38 ficou entre 0 e 1,00 u.r., com desvio de 0,03 u.r.
+
+Na Fig.~\ref{fig:2} (GU, s21, registros 1--985), nenhum par foi sempre nulo. Mesmo assim, os pares 35--38 tiveram desvio padrão menor que 1 u.r. Em WA de s22 (Fig.~\ref{fig:5}, registros 1--989), o par 38 também teve baixa dispersão (0,32 u.r.), com máximo de 10,00 u.r. Uma faixa escura pode, assim, reunir tanto pares nulos quanto pares com amplitudes baixas na maior parte da gravação.
+
+\titulopagina{4 / CARACTERÍSTICAS DAS SÉRIES REAIS}{Nível, dispersão e mudanças locais}
+
+As cinco características foram calculadas separadamente para a série completa do par 20 de cada TXT, na ordem original, sem cortes, normalização ou suavização. Cada ponto das Figuras 6 a 10 representa uma gravação. A cor indica o participante e o símbolo distingue a primeira da segunda gravação.
+
+\begin{minipage}{\linewidth}
+\renewcommand{\arraystretch}{1.23}
+\setlength{\tabcolsep}{4pt}
+\fontsize{8.2}{10.8}\selectfont
+\rowcolors{2}{papel}{white}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr0.333340\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.664660\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Característica} & \textbf{Como foi calculada e o que descreve} \\
+\midrule
+Média & Soma das amplitudes dividida por N. Resume o nível médio da série. \\
+Mediana & Valor central das amplitudes ordenadas, ou média dos dois centrais. Resume o nível típico com menor influência dos extremos. \\
+Desvio padrão (DP) & Raiz da média dos quadrados dos desvios em relação à média, com divisor N. Mede dispersão global. \\
+Amplitude pico a pico (PP) & Máximo menos mínimo. Evidencia a extensão total da série e é sensível aos extremos. \\
+Média das diferenças absolutas (MDA) & Soma dos módulos das diferenças entre valores adjacentes, dividida por N \ensuremath{-} 1. Mede a mudança típica por registro. \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+
+\subsection*{Duas gravações da mesma pessoa e atividade}
+
+Em FA de s21, as duas gravações ficaram próximas em média (18,88 e 18,66), DP (1,96 e 2,03) e MDA (2,09 e 2,08). Em LD de s19, houve mudança de nível e dispersão: a média caiu de 28,00 para 14,64, a mediana de 27,01 para 13,00 e o DP subiu de 4,41 para 8,45 (Figs. 6, 7, 9 e 10).
+
+\subsection*{Pessoas diferentes fazendo a mesma atividade}
+
+Na primeira gravação de GU, s19, s21 e s22 apresentaram médias de 27,52, 15,12 e 20,88 e DP de 4,15, 2,44 e 2,56. s21 e s22 tiveram DP e PP mais próximos entre si, embora seus níveis médios tenham diferido 5,76 u.r. (Figs. 6, 7 e 8).
+
+\subsection*{A mesma pessoa em atividades diferentes}
+
+Para s21, as médias de FA (18,66--18,88) superaram as de LD (13,12--13,45). A maior diferença numérica entre as cinco medidas ocorreu no PP: 11,48--12,49 em FA contra 27,45--29,02 em SD. Comparando dispersões, o maior DP de s21 ocorreu na segunda gravação de SD (4,73) e o menor na primeira de LD (1,80) (Figs. 6--8).
+
+\subsection*{Sobreposição entre atividades}
+
+As cinco características tiveram sobreposição entre classes. A média de FA variou de 16,59 a 23,99, dentro da faixa de WA (10,16--26,25). GU e LD se sobrepuseram no DP entre 2,44 e 5,57 u.r. A sobreposição dificulta a separação por limiares de uma única medida. A capacidade de classificação com as cinco medidas em conjunto exigiria avaliação própria (Figs. 6--10).
+
+\titulopagina{4 / COMPARAÇÃO DAS 30 GRAVAÇÕES}{Características por atividade}
+
+\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth]{caracteristica_media.png}
+\captionof{figure}{Média das amplitudes do par 20. Cada categoria reúne seis gravações.}
+\label{fig:6}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth]{caracteristica_desvio_padrao.png}
+\captionof{figure}{Desvio padrão das amplitudes do par 20. Cada categoria reúne seis gravações.}
+\label{fig:7}
+\end{minipage}
+
+\titulopagina{4 / COMPARAÇÃO DAS 30 GRAVAÇÕES}{Características por atividade}
+
+\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth]{caracteristica_pico_a_pico.png}
+\captionof{figure}{Amplitude pico a pico das amplitudes do par 20. Cada categoria reúne seis gravações.}
+\label{fig:8}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth]{caracteristica_mediana.png}
+\captionof{figure}{Mediana das amplitudes do par 20. Cada categoria reúne seis gravações.}
+\label{fig:9}
+\end{minipage}
+
+\titulopagina{4 / COMPARAÇÃO DAS 30 GRAVAÇÕES}{Características por atividade}
+
+\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth]{caracteristica_media_diferencas_absolutas.png}
+\captionof{figure}{Média das diferenças absolutas das amplitudes do par 20. Cada categoria reúne seis gravações.}
+\label{fig:10}
+\end{minipage}
+
+A MDA distingue mudanças sucessivas de diferenças lentas de nível. Em LD de s19, a segunda gravação teve DP maior que a primeira (8,45 contra 4,41), mas MDA menor (2,54 contra 4,37). Um sinal pode ocupar uma faixa ampla ao longo da gravação e, ao mesmo tempo, mudar pouco de um registro para o próximo.
+
+\titulopagina{5 / EEMD E RECOMBINAÇÃO}{Como os sinais sintéticos foram gerados}
+
+A \textbf{EMD} decompõe uma série de forma adaptativa. A partir dos extremos locais, interpola envoltórias superior e inferior e subtrai sua média iterativamente para extrair uma \textbf{IMF} (função de modo intrínseco). Uma IMF tem envoltórias aproximadamente centradas em zero e quantidades de extremos e cruzamentos por zero que diferem no máximo de um. Após extrair os modos, o \textbf{resíduo} representa a parcela restante do sinal.
+
+A \textbf{EEMD} repete a EMD em versões do mesmo sinal perturbadas com ruído branco e faz a média, ponto a ponto, das componentes de mesma ordem \cite{wu2009}. As perturbações auxiliam a separação de escalas. O conjunto finito de ensaios e os efeitos de borda ainda podem afetar as componentes.
+
+A e B são as gravações 1 e 2 de uma mesma pessoa e atividade. Conservamos os primeiros N registros de ambas, com N igual ao menor comprimento da dupla. A correspondência entre os índices permite a soma ponto a ponto. Sem marcações dos movimentos, o corte não fornece alinhamento temporal dos eventos.
+
+\subsection*{Implementação e tratamento do resíduo}
+
+Usamos \textbf{EMD-signal 1.6.4} (\textbf{PyEMD} \cite{pyemd}), com 100 ensaios, semente 5 reiniciada para cada série, até sete IMFs, ruído normal de desvio padrão igual a 0,05 vezes o pico a pico, execução serial e \textbf{separate\_trends=True}.
+
+Com essa configuração, \textbf{get\_imfs\_and\_residue()} devolve as IMFs e a tendência média na última linha do primeiro retorno, além do erro de fechamento no segundo retorno. Somamos a tendência ao erro de fechamento para obter o resíduo de reconstrução, equivalente à série original menos a soma das IMFs. Na síntese, acrescentamos a média dos dois resíduos para incorporar a contribuição de baixa frequência de A e B.
+
+As 30 decomposições produziram sete IMFs cada. Em todas as duplas, a sequência foi \textbf{IMF1 A + IMF2 B + IMF3 A + IMF4 B + IMF5 A + IMF6 B + IMF7 A}, mais a média dos resíduos. Se os números de IMFs diferissem, a seleção se limitaria às ordens presentes nas duas decomposições, para manter a mesma regra de alternância sem preencher modos ausentes.
+
+\subsection*{Adaptação dos scripts dos autores}
+
+A recombinação de modos segue a ideia apresentada na seção 4.2 de Armenta-Garcia et al.~\cite{armenta2025}. A implementação usa a EEMD adotada no repositório dos autores.
+
+De \textbf{imf\_generator.py} \cite{repositorio} foram preservados EEMD, 100 ensaios, semente e limite de IMFs. O processamento foi restrito ao par 20, com N específico de cada dupla em vez de 850 registros fixos. De \textbf{imf\_sample\_builder.py} foi mantida a alternância A/B. De \textbf{dataset\_constructor.py} foi mantida a soma das componentes. A saída é um NPZ de 15 vetores e a análise permanece exploratória, sem divisão de treinamento e teste nesta etapa.
+
+\titulopagina{5 / ORIGEM E COMPRIMENTO}{Duplas usadas na recombinação}
+
+\begin{minipage}{\linewidth}
+\captionof{table}{TXT de origem, comprimentos originais, N comum e quantidades removidas. Os caminhos completos constam em duplas\_eemd.csv e caracteristicas\_emd.csv.}
+\label{tab:4}
+\renewcommand{\arraystretch}{1.23}
+\setlength{\tabcolsep}{4pt}
+\fontsize{7.0}{9.7}\selectfont
+\rowcolors{2}{papel}{white}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr0.117174\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.226267\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.226267\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.090911\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.090911\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.076769\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.084850\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.084850\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Dupla} & \textbf{TXT A} & \textbf{TXT B} & \textbf{Orig. A} & \textbf{Orig. B} & \textbf{N} & \textbf{Rem. A} & \textbf{Rem. B} \\
+\midrule
+s19\_FA & csi\_data\_1724809062.txt & csi\_data\_1725413912.txt & 990 & 993 & 990 & 0 & 3 \\
+s19\_GU & csi\_data\_1724809846.txt & csi\_data\_1725414992.txt & 985 & 983 & 983 & 2 & 0 \\
+s19\_LD & csi\_data\_1724809773.txt & csi\_data\_1725414942.txt & 990 & 982 & 982 & 8 & 0 \\
+s19\_SD & csi\_data\_1724809477.txt & csi\_data\_1725413034.txt & 986 & 996 & 986 & 0 & 10 \\
+s19\_WA & csi\_data\_1724809318.txt & csi\_data\_1725416650.txt & 987 & 977 & 977 & 10 & 0 \\
+s21\_FA & csi\_data\_1726020381.txt & csi\_data\_1726020451.txt & 991 & 991 & 991 & 0 & 0 \\
+s21\_GU & csi\_data\_1726021903.txt & csi\_data\_1726022026.txt & 985 & 989 & 985 & 0 & 4 \\
+s21\_LD & csi\_data\_1726021848.txt & csi\_data\_1726021977.txt & 988 & 986 & 986 & 2 & 0 \\
+s21\_SD & csi\_data\_1726019371.txt & csi\_data\_1726019436.txt & 942 & 967 & 942 & 0 & 25 \\
+s21\_WA & csi\_data\_1726018420.txt & csi\_data\_1726018540.txt & 983 & 980 & 980 & 3 & 0 \\
+s22\_FA & csi\_data\_1726027482.txt & csi\_data\_1726027536.txt & 969 & 978 & 969 & 0 & 9 \\
+s22\_GU & csi\_data\_1726028622.txt & csi\_data\_1726028744.txt & 990 & 994 & 990 & 0 & 4 \\
+s22\_LD & csi\_data\_1726028574.txt & csi\_data\_1726028694.txt & 998 & 996 & 996 & 2 & 0 \\
+s22\_SD & csi\_data\_1726026566.txt & csi\_data\_1726026625.txt & 985 & 988 & 985 & 0 & 3 \\
+s22\_WA & csi\_data\_1726025695.txt & csi\_data\_1726025760.txt & 989 & 987 & 987 & 2 & 0 \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+
+\subsection*{Exemplo completo: s19\_FA}
+
+A gravação A tinha 990 registros e foi mantida integralmente. A gravação B tinha 993 registros e perdeu os três últimos na cópia usada para EEMD. As Figuras 11 e 12 mostram as séries ajustadas, as sete IMFs e o resíduo de cada origem. As primeiras IMFs exibem oscilações mais rápidas e os modos de maior ordem mostram oscilações mais lentas. O resíduo concentra o nível de fundo e suas mudanças lentas. O sinal recombinado de 990 valores foi gravado na chave \textbf{s19\_FA} e está na Figura~\ref{fig:13}.
+
+\titulopagina{5 / EXEMPLO DE DECOMPOSIÇÃO}{s19\_FA  /  Gravação A}
+
+\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=.73\textheight,keepaspectratio]{decomposicao_s19_FA_A.png}
+\captionof{figure}{Série real A de s19\_FA com N = 990, sete IMFs e resíduo.}
+\label{fig:11}
+\end{minipage}
+
+\titulopagina{5 / EXEMPLO DE DECOMPOSIÇÃO}{s19\_FA  /  Gravação B}
+
+\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth,height=.73\textheight,keepaspectratio]{decomposicao_s19_FA_B.png}
+\captionof{figure}{Série real B de s19\_FA com N = 990, sete IMFs e resíduo.}
+\label{fig:12}
+\end{minipage}
+
+\titulopagina{5 / INTERPRETAÇÃO}{O que a recombinação preservou}
+
+Em \textbf{s19\_FA} (Fig.~\ref{fig:13}), nos registros 501--600, o sintético manteve oscilações em torno de um nível entre A e B. As médias locais foram 23,3 em A, 22,0 em B e 22,6 no sintético. Os desvios locais foram 3,2, 2,1 e 2,6 u.r., respectivamente.
+
+Em \textbf{s19\_GU} (Fig.~\ref{fig:14}), entre os blocos 401--500 e 601--700, a média de B caiu de 17,1 para 5,5 u.r., enquanto a de A subiu de 26,6 para 27,9. O sintético incorporou parte da queda de B, passando de 22,0 para 16,6 u.r., com menor contraste.
+
+Em \textbf{s22\_LD} (Fig.~\ref{fig:25}), entre os blocos 401--500 e 701--800, a média de A subiu de 13,9 para 20,5 u.r., enquanto a de B passou de 21,8 para 21,0. O sintético acompanhou a elevação de A, de 16,9 para 21,1 u.r. Já em \textbf{s21\_WA} (Fig.~\ref{fig:22}), no bloco 201--300, as três médias foram 16,7 u.r. com uma casa decimal, mas o sintético teve menor dispersão local (3,1) que A (3,4) e B (3,9).
+
+\subsection*{Extremos e validade das amplitudes}
+
+Nenhum dos 15 vetores apresentou valores negativos ou acima do máximo conjunto dos reais ajustados. Houve três amostras abaixo do mínimo da respectiva dupla:
+
+\begin{minipage}{\linewidth}
+\renewcommand{\arraystretch}{1.23}
+\setlength{\tabcolsep}{4pt}
+\fontsize{8.2}{10.8}\selectfont
+\rowcolors{2}{papel}{white}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr0.276773\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.262632\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.458595\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Dupla / figura} & \textbf{Mínimo real (u.r.)} & \textbf{Registros e valores sintéticos (u.r.)} \\
+\midrule
+s19\_FA / Fig.~\ref{fig:13} & 15,556 & 154 (14,933) \\
+s22\_SD / Fig.~\ref{fig:26} & 8,246 & 356 (7,533) e 358 (7,641) \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+
+Os três valores foram mantidos. A amplitude continuou positiva, mas a soma de modos de duas origens modificou os extremos observados. Preservar a saída da recombinação permite medir esse efeito sem o alterar por recorte. As outras 13 duplas permaneceram dentro da faixa conjunta observada.
+
+\subsection*{Limites da comparação}
+
+O par 20 captura apenas uma posição do CSI. A síntese combinou modos pela ordem de extração, e ordens iguais podem representar oscilações diferentes nas duas séries. A análise usa registros em vez de tempo físico e não dispõe de marcações que sincronizem os movimentos. As métricas resumem aspectos da série, mas preservá-las não garante a conservação de toda a dinâmica ou o ganho de classificação.
+
+\titulopagina{5 / COMPARAÇÃO DAS CINCO CARACTERÍSTICAS}{Proximidade por dupla}
+
+A comparação usa medidas recalculadas nas séries de mesmo comprimento. Como critério descritivo, consideramos próxima uma característica com diferença de até 5\% em relação à respectiva origem. A e B indicam proximidade com uma das origens, AB com ambas e --- indica diferença acima de 5\% para ambas. Cada célula traz o valor sintético e o resultado do critério. O Anexo B contém os valores completos.
+
+\begin{minipage}{\linewidth}
+\captionof{table}{Valores sintéticos em u.r. e proximidade com as origens ajustadas.}
+\label{tab:5}
+\renewcommand{\arraystretch}{1.23}
+\setlength{\tabcolsep}{4pt}
+\fontsize{7.7}{10.3}\selectfont
+\rowcolors{2}{papel}{white}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr0.145457\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.066668\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.159599\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.159599\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.145457\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.157579\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.163640\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Dupla} & \textbf{Fig.} & \textbf{Média} & \textbf{Mediana} & \textbf{DP} & \textbf{PP} & \textbf{MDA} \\
+\midrule
+s19\_FA & 13 & 23,00 (AB) & 22,32 (AB) & 3,28 (---) & 18,88 (B) & 3,98 (A) \\
+s19\_GU & 14 & 20,51 (---) & 20,43 (---) & 4,42 (---) & 27,27 (A) & 4,00 (A) \\
+s19\_LD & 15 & 21,24 (---) & 20,81 (---) & 5,77 (---) & 35,17 (---) & 4,38 (A) \\
+s19\_SD & 16 & 24,16 (---) & 23,85 (---) & 3,26 (---) & 23,27 (B) & 3,54 (A) \\
+s19\_WA & 17 & 18,06 (---) & 17,42 (---) & 4,57 (A) & 30,52 (---) & 4,10 (A) \\
+s21\_FA & 18 & 18,75 (AB) & 18,71 (AB) & 1,84 (---) & 9,74 (---) & 2,05 (AB) \\
+s21\_GU & 19 & 14,73 (A) & 14,47 (A) & 2,22 (---) & 16,47 (---) & 1,84 (A) \\
+s21\_LD & 20 & 13,25 (AB) & 13,10 (AB) & 1,71 (A) & 10,31 (---) & 1,76 (A) \\
+s21\_SD & 21 & 14,44 (AB) & 14,15 (AB) & 3,57 (---) & 22,04 (---) & 2,33 (A) \\
+s21\_WA & 22 & 16,07 (AB) & 15,80 (AB) & 3,07 (---) & 23,88 (B) & 2,89 (AB) \\
+s22\_FA & 23 & 16,60 (AB) & 16,59 (AB) & 1,46 (---) & 15,34 (---) & 1,49 (A) \\
+s22\_GU & 24 & 20,43 (AB) & 20,33 (AB) & 2,19 (---) & 15,56 (---) & 2,29 (AB) \\
+s22\_LD & 25 & 18,37 (---) & 18,00 (---) & 2,75 (---) & 16,72 (---) & 2,20 (AB) \\
+s22\_SD & 26 & 13,58 (AB) & 13,55 (A) & 1,69 (---) & 11,68 (---) & 1,74 (A) \\
+s22\_WA & 27 & 14,76 (AB) & 14,70 (AB) & 1,63 (---) & 11,54 (---) & 1,74 (AB) \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+
+Em s19\_WA, média e mediana ficaram entre duas origens afastadas. A média sintética foi 18,06 u.r., frente a 26,22 e 10,16 u.r. em A e B. Seu DP de 4,57 ficou próximo do DP de A (4,41). A MDA de 4,10 ficou próxima de A (3,94), que forneceu a primeira IMF. A proximidade observada pode envolver várias componentes da soma.
+
+Em s22\_GU, o sintético conservou o nível e a mudança local: média, mediana e MDA ficaram próximas de ambas. O PP caiu para 15,56, ante 21,85 em A e 19,93 em B. Em s19\_LD, ocorreu o inverso nos extremos: o PP sintético (35,17) excedeu os PP de A e B separadamente (25,66 e 33,44), preservando a faixa conjunta das duas séries.
+
+\titulopagina{5 / REAL A, REAL B E SINTÉTICO}{Comparação das séries por dupla}
+
+\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth]{comparacao_s19_FA.png}
+\captionof{figure}{s19\_FA. Séries A e B após o corte e sinal sintético com N = 990.}
+\label{fig:13}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth]{comparacao_s19_GU.png}
+\captionof{figure}{s19\_GU. Séries A e B após o corte e sinal sintético com N = 983.}
+\label{fig:14}
+\end{minipage}
+
+\titulopagina{5 / REAL A, REAL B E SINTÉTICO}{Comparação das séries por dupla}
+
+\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth]{comparacao_s19_LD.png}
+\captionof{figure}{s19\_LD. Séries A e B após o corte e sinal sintético com N = 982.}
+\label{fig:15}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth]{comparacao_s19_SD.png}
+\captionof{figure}{s19\_SD. Séries A e B após o corte e sinal sintético com N = 986.}
+\label{fig:16}
+\end{minipage}
+
+\titulopagina{5 / REAL A, REAL B E SINTÉTICO}{Comparação das séries por dupla}
+
+\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth]{comparacao_s19_WA.png}
+\captionof{figure}{s19\_WA. Séries A e B após o corte e sinal sintético com N = 977.}
+\label{fig:17}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth]{comparacao_s21_FA.png}
+\captionof{figure}{s21\_FA. Séries A e B após o corte e sinal sintético com N = 991.}
+\label{fig:18}
+\end{minipage}
+
+\titulopagina{5 / REAL A, REAL B E SINTÉTICO}{Comparação das séries por dupla}
+
+\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth]{comparacao_s21_GU.png}
+\captionof{figure}{s21\_GU. Séries A e B após o corte e sinal sintético com N = 985.}
+\label{fig:19}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth]{comparacao_s21_LD.png}
+\captionof{figure}{s21\_LD. Séries A e B após o corte e sinal sintético com N = 986.}
+\label{fig:20}
+\end{minipage}
+
+\titulopagina{5 / REAL A, REAL B E SINTÉTICO}{Comparação das séries por dupla}
+
+\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth]{comparacao_s21_SD.png}
+\captionof{figure}{s21\_SD. Séries A e B após o corte e sinal sintético com N = 942.}
+\label{fig:21}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth]{comparacao_s21_WA.png}
+\captionof{figure}{s21\_WA. Séries A e B após o corte e sinal sintético com N = 980.}
+\label{fig:22}
+\end{minipage}
+
+\titulopagina{5 / REAL A, REAL B E SINTÉTICO}{Comparação das séries por dupla}
+
+\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth]{comparacao_s22_FA.png}
+\captionof{figure}{s22\_FA. Séries A e B após o corte e sinal sintético com N = 969.}
+\label{fig:23}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth]{comparacao_s22_GU.png}
+\captionof{figure}{s22\_GU. Séries A e B após o corte e sinal sintético com N = 990.}
+\label{fig:24}
+\end{minipage}
+
+\titulopagina{5 / REAL A, REAL B E SINTÉTICO}{Comparação das séries por dupla}
+
+\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth]{comparacao_s22_LD.png}
+\captionof{figure}{s22\_LD. Séries A e B após o corte e sinal sintético com N = 996.}
+\label{fig:25}
+\end{minipage}
+
+\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth]{comparacao_s22_SD.png}
+\captionof{figure}{s22\_SD. Séries A e B após o corte e sinal sintético com N = 985.}
+\label{fig:26}
+\end{minipage}
+
+\titulopagina{5 / REAL A, REAL B E SINTÉTICO}{Comparação das séries por dupla}
+
+\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth]{comparacao_s22_WA.png}
+\captionof{figure}{s22\_WA. Séries A e B após o corte e sinal sintético com N = 987.}
+\label{fig:27}
+\end{minipage}
+
+Em s22\_WA, a média sintética (14,76 u.r.) foi próxima de ambas as origens (14,76 e 14,72 u.r.). Seu pico a pico (11,54 u.r.) ficou abaixo dos valores de A (12,49) e B (19,36).
+
+\titulopagina{6 / ENTREGA E CONCLUSÕES}{Variabilidade e efeitos da síntese}
+
+A base do ZIP correspondeu ao total de gravações e participantes informado no artigo. Nos três participantes analisados, a amplitude do par 20 variou com a pessoa, com a atividade e entre as duas gravações da mesma combinação. O contraste entre as repetições de LD de s19 e a estabilidade das de FA de s21 ilustram a influência dessa variabilidade nas cinco medidas avaliadas.
+
+A execução integrada reutilizou a seleção e o cálculo de amplitudes das seções 1 a 3. A recombinação por EEMD gerou um vetor para cada dupla e preservou parte do nível de fundo e das oscilações das origens. A preservação variou conforme a característica: houve casos de níveis próximos com extremos atenuados e casos de pico a pico maior que o de cada real separadamente. As três amostras abaixo do mínimo real mostram que a recombinação pode alterar os limites mesmo quando todas as amplitudes permanecem positivas.
+
+As conclusões se restringem a 30 gravações, três participantes, um par de CSI para as características e uma configuração de EEMD. A sobreposição observada limita a interpretação de cada característica isolada. Os sintéticos desta etapa têm finalidade exploratória. Seu uso em treinamento deve seguir a divisão da Parte 2 e usar exclusivamente gravações de treinamento como origens.
+
+\subsection*{Reprodução dos resultados}
+
+A execução de \texttt{executar\_parte\_1.py} conferiu 1.647 gravações no inventário, 30 na seleção, 30 séries completas, 45 séries na comparação EEMD, 15 vetores sintéticos e 27 figuras. Os resultados estão na pasta \texttt{resultados/} e as instruções em \texttt{LEIA-ME.txt}.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{armenta2025}
+ARMENTA-GARCIA, J. A. et al. Tools and Methods for Achieving Wi-Fi Sensing in Embedded Devices. \textit{Sensors}, 25(19), 6220, 2025. \href{https://doi.org/10.3390/s25196220}{doi:10.3390/s25196220}.
+
+\bibitem{repositorio}
+Embedded\_WiFi\_Sensing. Base Datasets/Activity e códigos Scripts/CSI.py, imf\_generator.py, imf\_sample\_builder.py e dataset\_constructor.py. \href{https://github.com/AlbanyArmenta0711/Embedded_WiFi_Sensing}{Repositório dos autores}.
+
+\bibitem{wu2009}
+WU, Z. e HUANG, N. E. Ensemble Empirical Mode Decomposition: A Noise-Assisted Data Analysis Method. \textit{Advances in Adaptive Data Analysis}, 1(1), 1--41, 2009. \href{https://doi.org/10.1142/S1793536909000047}{doi:10.1142/S1793536909000047}.
+
+\bibitem{pyemd}
+PyEMD. EEMD e get\_imfs\_and\_residue. \href{https://pyemd.readthedocs.io/en/latest/eemd.html}{Documentação da biblioteca}. Versão utilizada: EMD-signal 1.6.4.
+
+\end{thebibliography}
+
+\titulopagina{ANEXO A / 30 SÉRIES REAIS COMPLETAS}{Características do par 20}
+
+\begin{minipage}{\linewidth}
+{\small \textbf{Tabela A1.} Gravações 1--20. O identificador da dupla e o nome do TXT individualizam cada série. Valores em u.r.\par\smallskip}
+\renewcommand{\arraystretch}{1.23}
+\setlength{\tabcolsep}{4pt}
+\fontsize{7.3}{9.9}\selectfont
+\rowcolors{2}{papel}{white}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr0.121215\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.236368\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.084850\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.111113\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.111113\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.111113\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.111113\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.111113\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Dupla} & \textbf{TXT} & \textbf{N} & \textbf{Média} & \textbf{Mediana} & \textbf{DP} & \textbf{PP} & \textbf{MDA} \\
+\midrule
+s19\_FA & csi\_data\_1724809062.txt & 990 & 23,9887 & 22,8254 & 3,8511 & 21,4437 & 3,9338 \\
+s19\_FA & csi\_data\_1725413912.txt & 993 & 22,1087 & 21,9317 & 2,3733 & 19,2078 & 2,0042 \\
+s19\_GU & csi\_data\_1724809846.txt & 985 & 27,5205 & 26,2488 & 4,1480 & 26,0841 & 3,9586 \\
+s19\_GU & csi\_data\_1725414992.txt & 983 & 13,6438 & 13,6015 & 5,5715 & 35,7771 & 2,9486 \\
+s19\_LD & csi\_data\_1724809773.txt & 990 & 27,9984 & 27,0093 & 4,4055 & 25,6583 & 4,3685 \\
+s19\_LD & csi\_data\_1725414942.txt & 982 & 14,6378 & 13,0000 & 8,4517 & 33,4384 & 2,5364 \\
+s19\_SD & csi\_data\_1724809477.txt & 986 & 27,8232 & 27,2029 & 3,8349 & 25,2761 & 3,5504 \\
+s19\_SD & csi\_data\_1725413034.txt & 996 & 20,4828 & 20,2485 & 2,6704 & 24,2973 & 2,0561 \\
+s19\_WA & csi\_data\_1724809318.txt & 987 & 26,2471 & 25,4558 & 4,4152 & 26,3188 & 3,9571 \\
+s19\_WA & csi\_data\_1725416650.txt & 977 & 10,1588 & 9,2195 & 5,5213 & 35,3836 & 3,3863 \\
+s21\_FA & csi\_data\_1726020381.txt & 991 & 18,8784 & 18,6011 & 1,9570 & 11,4840 & 2,0872 \\
+s21\_FA & csi\_data\_1726020451.txt & 991 & 18,6641 & 18,3848 & 2,0337 & 12,4913 & 2,0823 \\
+s21\_GU & csi\_data\_1726021903.txt & 985 & 15,1161 & 14,8661 & 2,4400 & 23,5606 & 1,8863 \\
+s21\_GU & csi\_data\_1726022026.txt & 989 & 13,6844 & 13,6015 & 2,5180 & 17,5610 & 1,9475 \\
+s21\_LD & csi\_data\_1726021848.txt & 988 & 13,1160 & 12,8062 & 1,7969 & 11,3054 & 1,7349 \\
+s21\_LD & csi\_data\_1726021977.txt & 986 & 13,4453 & 13,1529 & 2,0562 & 13,9754 & 1,9209 \\
+s21\_SD & csi\_data\_1726019371.txt & 942 & 14,9231 & 14,5602 & 3,2536 & 27,4456 & 2,3458 \\
+s21\_SD & csi\_data\_1726019436.txt & 967 & 14,1565 & 14,4222 & 4,7259 & 29,0167 & 2,1910 \\
+s21\_WA & csi\_data\_1726018420.txt & 983 & 16,2690 & 16,0000 & 3,5307 & 27,7805 & 2,9384 \\
+s21\_WA & csi\_data\_1726018540.txt & 980 & 15,8210 & 15,5242 & 3,3639 & 23,7996 & 2,7861 \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+
+\titulopagina{ANEXO A / 30 SÉRIES REAIS COMPLETAS}{Características do par 20}
+
+\begin{minipage}{\linewidth}
+{\small \textbf{Tabela A1.} Gravações 21--30. O identificador da dupla e o nome do TXT individualizam cada série. Valores em u.r.\par\smallskip}
+\renewcommand{\arraystretch}{1.23}
+\setlength{\tabcolsep}{4pt}
+\fontsize{7.3}{9.9}\selectfont
+\rowcolors{2}{papel}{white}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr0.121215\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.236368\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.084850\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.111113\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.111113\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.111113\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.111113\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.111113\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Dupla} & \textbf{TXT} & \textbf{N} & \textbf{Média} & \textbf{Mediana} & \textbf{DP} & \textbf{PP} & \textbf{MDA} \\
+\midrule
+s22\_FA & csi\_data\_1726027482.txt & 969 & 16,5907 & 16,5529 & 1,7519 & 18,8667 & 1,5210 \\
+s22\_FA & csi\_data\_1726027536.txt & 978 & 16,6016 & 16,5529 & 1,2870 & 16,3019 & 1,3145 \\
+s22\_GU & csi\_data\_1726028622.txt & 990 & 20,8757 & 20,8087 & 2,5614 & 21,8492 & 2,2644 \\
+s22\_GU & csi\_data\_1726028744.txt & 994 & 20,0847 & 20,1246 & 2,5169 & 19,9326 & 2,3600 \\
+s22\_LD & csi\_data\_1726028574.txt & 998 & 16,4949 & 15,6525 & 3,8262 & 20,1678 & 2,1832 \\
+s22\_LD & csi\_data\_1726028694.txt & 996 & 20,2319 & 20,1246 & 2,5063 & 20,4746 & 2,2364 \\
+s22\_SD & csi\_data\_1726026566.txt & 985 & 13,9721 & 13,6015 & 1,7813 & 13,7765 & 1,7664 \\
+s22\_SD & csi\_data\_1726026625.txt & 988 & 13,0456 & 12,6491 & 2,1208 & 16,9515 & 1,6500 \\
+s22\_WA & csi\_data\_1726025695.txt & 989 & 14,7586 & 14,7648 & 1,8140 & 12,4891 & 1,7685 \\
+s22\_WA & csi\_data\_1726025760.txt & 987 & 14,7212 & 14,7648 & 1,8617 & 19,3607 & 1,7575 \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+
+\titulopagina{ANEXO B / 45 SÉRIES COM MESMO N POR DUPLA}{Características após o ajuste de comprimento}
+
+\begin{minipage}{\linewidth}
+{\small \textbf{Tabela B1.} Séries 1--24. A e B remetem aos TXT da Tabela~\ref{tab:4}. S indica o sintético. Valores em u.r.\par\smallskip}
+\renewcommand{\arraystretch}{1.23}
+\setlength{\tabcolsep}{4pt}
+\fontsize{7.5}{10.1}\selectfont
+\rowcolors{2}{papel}{white}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr0.165660\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.098992\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.096972\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.127275\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.127275\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.127275\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.127275\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.127275\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Dupla} & \textbf{Série} & \textbf{N} & \textbf{Média} & \textbf{Mediana} & \textbf{DP} & \textbf{PP} & \textbf{MDA} \\
+\midrule
+s19\_FA & A & 990 & 23,9887 & 22,8254 & 3,8511 & 21,4437 & 3,9338 \\
+s19\_FA & B & 990 & 22,1132 & 21,9317 & 2,3754 & 19,2078 & 2,0076 \\
+s19\_FA & S & 990 & 22,9988 & 22,3193 & 3,2824 & 18,8806 & 3,9827 \\
+s19\_GU & A & 983 & 27,5127 & 26,2488 & 4,1486 & 26,0841 & 3,9657 \\
+s19\_GU & B & 983 & 13,6438 & 13,6015 & 5,5715 & 35,7771 & 2,9486 \\
+s19\_GU & S & 983 & 20,5118 & 20,4305 & 4,4162 & 27,2749 & 4,0005 \\
+s19\_LD & A & 982 & 28,0028 & 27,0000 & 4,4218 & 25,6583 & 4,3835 \\
+s19\_LD & B & 982 & 14,6378 & 13,0000 & 8,4517 & 33,4384 & 2,5364 \\
+s19\_LD & S & 982 & 21,2416 & 20,8142 & 5,7672 & 35,1741 & 4,3812 \\
+s19\_SD & A & 986 & 27,8232 & 27,2029 & 3,8349 & 25,2761 & 3,5504 \\
+s19\_SD & B & 986 & 20,4919 & 20,2485 & 2,6785 & 24,2973 & 2,0567 \\
+s19\_SD & S & 986 & 24,1593 & 23,8511 & 3,2628 & 23,2743 & 3,5404 \\
+s19\_WA & A & 977 & 26,2246 & 25,3180 & 4,4108 & 26,3188 & 3,9441 \\
+s19\_WA & B & 977 & 10,1588 & 9,2195 & 5,5213 & 35,3836 & 3,3863 \\
+s19\_WA & S & 977 & 18,0570 & 17,4229 & 4,5680 & 30,5238 & 4,1045 \\
+s21\_FA & A & 991 & 18,8784 & 18,6011 & 1,9570 & 11,4840 & 2,0872 \\
+s21\_FA & B & 991 & 18,6641 & 18,3848 & 2,0337 & 12,4913 & 2,0823 \\
+s21\_FA & S & 991 & 18,7509 & 18,7096 & 1,8389 & 9,7418 & 2,0461 \\
+s21\_GU & A & 985 & 15,1161 & 14,8661 & 2,4400 & 23,5606 & 1,8863 \\
+s21\_GU & B & 985 & 13,6820 & 13,6015 & 2,5191 & 17,5610 & 1,9504 \\
+s21\_GU & S & 985 & 14,7337 & 14,4713 & 2,2203 & 16,4730 & 1,8390 \\
+s21\_LD & A & 986 & 13,1187 & 12,9031 & 1,7977 & 11,3054 & 1,7367 \\
+s21\_LD & B & 986 & 13,4453 & 13,1529 & 2,0562 & 13,9754 & 1,9209 \\
+s21\_LD & S & 986 & 13,2479 & 13,0955 & 1,7109 & 10,3072 & 1,7613 \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+
+\titulopagina{ANEXO B / 45 SÉRIES COM MESMO N POR DUPLA}{Características após o ajuste de comprimento}
+
+\begin{minipage}{\linewidth}
+{\small \textbf{Tabela B1.} Séries 25--45. A e B remetem aos TXT da Tabela~\ref{tab:4}. S indica o sintético. Valores em u.r.\par\smallskip}
+\renewcommand{\arraystretch}{1.23}
+\setlength{\tabcolsep}{4pt}
+\fontsize{7.5}{10.1}\selectfont
+\rowcolors{2}{papel}{white}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr0.165660\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.098992\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.096972\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.127275\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.127275\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.127275\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.127275\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.127275\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Dupla} & \textbf{Série} & \textbf{N} & \textbf{Média} & \textbf{Mediana} & \textbf{DP} & \textbf{PP} & \textbf{MDA} \\
+\midrule
+s21\_SD & A & 942 & 14,9231 & 14,5602 & 3,2536 & 27,4456 & 2,3458 \\
+s21\_SD & B & 942 & 14,1782 & 14,5602 & 4,7803 & 29,0167 & 2,2008 \\
+s21\_SD & S & 942 & 14,4423 & 14,1487 & 3,5694 & 22,0428 & 2,3261 \\
+s21\_WA & A & 980 & 16,2678 & 16,0000 & 3,5354 & 27,7805 & 2,9428 \\
+s21\_WA & B & 980 & 15,8210 & 15,5242 & 3,3639 & 23,7996 & 2,7861 \\
+s21\_WA & S & 980 & 16,0704 & 15,7974 & 3,0737 & 23,8821 & 2,8928 \\
+s22\_FA & A & 969 & 16,5907 & 16,5529 & 1,7519 & 18,8667 & 1,5210 \\
+s22\_FA & B & 969 & 16,6095 & 16,5529 & 1,2852 & 16,3019 & 1,3140 \\
+s22\_FA & S & 969 & 16,5958 & 16,5853 & 1,4579 & 15,3406 & 1,4897 \\
+s22\_GU & A & 990 & 20,8757 & 20,8087 & 2,5614 & 21,8492 & 2,2644 \\
+s22\_GU & B & 990 & 20,0582 & 20,1246 & 2,4679 & 19,9326 & 2,3582 \\
+s22\_GU & S & 990 & 20,4331 & 20,3276 & 2,1931 & 15,5612 & 2,2868 \\
+s22\_LD & A & 996 & 16,4856 & 15,6525 & 3,8243 & 20,1678 & 2,1870 \\
+s22\_LD & B & 996 & 20,2319 & 20,1246 & 2,5063 & 20,4746 & 2,2364 \\
+s22\_LD & S & 996 & 18,3707 & 17,9997 & 2,7481 & 16,7234 & 2,2045 \\
+s22\_SD & A & 985 & 13,9721 & 13,6015 & 1,7813 & 13,7765 & 1,7664 \\
+s22\_SD & B & 985 & 13,0472 & 12,6491 & 2,1238 & 16,9515 & 1,6531 \\
+s22\_SD & S & 985 & 13,5751 & 13,5512 & 1,6921 & 11,6794 & 1,7449 \\
+s22\_WA & A & 987 & 14,7556 & 14,7648 & 1,8108 & 12,4891 & 1,7642 \\
+s22\_WA & B & 987 & 14,7212 & 14,7648 & 1,8617 & 19,3607 & 1,7575 \\
+s22\_WA & S & 987 & 14,7624 & 14,6998 & 1,6319 & 11,5387 & 1,7355 \\
+\bottomrule
+\end{tabular}
+\end{minipage}
+
+\end{document}

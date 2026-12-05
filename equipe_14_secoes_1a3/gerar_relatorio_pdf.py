@@ -4,7 +4,7 @@ Etapa opcional: converte relatorio.md em relatorio.pdf (com as figuras de result
 Requer:
   * pacote "markdown" (pip install markdown) - usado apenas aqui;
   * Microsoft Edge ou Google Chrome instalado (impressão em PDF em modo headless).
-Uso (depois de executar_secoes_1a3.py):
+Uso (depois de executar_parte_1.py):
   python gerar_relatorio_pdf.py
 """
 import re

@@ -53,3 +53,24 @@ def amplitudes(matriz_bruta):
     im = csi[:, 0::2]                  # colunas 2, 4, ..., 128 do TXT
     re = csi[:, 1::2]                  # colunas 3, 5, ..., 129 do TXT
     return np.sqrt(re ** 2 + im ** 2)
+
+
+def carregar_series_par():
+    """Reusa a seleção e o cálculo de amplitude para as seções 4 e 5."""
+    from config import ATIVIDADES, PAR_ANALISADO, PARTICIPANTES
+
+    selecao = ler_csv("selecao_30_gravacoes.csv")
+    posicoes = {(p, a, str(i)) for p in PARTICIPANTES for a in ATIVIDADES for i in (1, 2)}
+    encontradas = {(r["participante"], r["atividade"], r["ordem_selecao"]) for r in selecao}
+    if len(selecao) != len(posicoes) or encontradas != posicoes:
+        raise ValueError("A seleção deve conter as ordens 1 e 2 para cada dupla da equipe. Rode a seção 2.")
+    series = {}
+    for item in selecao:
+        caminho = item["caminho_txt"]
+        dados = ler_txt_csi(caminho)
+        if len(dados) != int(item["n_registros"]) or len(dados) < 2:
+            raise ValueError(f"{caminho}: quantidade de registros incompatível com a seleção.")
+        series[caminho] = amplitudes(dados)[:, PAR_ANALISADO - 1].copy()
+    if len(series) != len(selecao):
+        raise ValueError("A seleção contém caminhos repetidos.")
+    return selecao, series
