@@ -82,5 +82,9 @@ Participantes da base: s19, s21 e s22
      decomposicao_s19_FA_<A|B>.png        seção 5 (decomposição completa)
 
 7. Relatório
-   relatorio.pdf. Fontes: relatorio.md (gerar_relatorio_pdf.py converte em
-   PDF usando Edge ou Chrome) e relatorio.tex.
+   relatorio.pdf, gerado a partir de relatorio.md (seções 1 a 6, com as
+   figuras de resultados/figuras/). Para gerar o PDF de novo (etapa opcional,
+   que exige Microsoft Edge ou Google Chrome e o pacote markdown):
+     .\.venv\Scripts\python.exe -m pip install markdown
+     .\.venv\Scripts\python.exe gerar_relatorio_pdf.py
+   O script grava relatorio.html e relatorio.pdf nesta pasta.
