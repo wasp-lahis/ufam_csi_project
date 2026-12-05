@@ -28,7 +28,8 @@ h1 { font-size: 18pt; margin-bottom: 4px; } h2 { font-size: 14pt; border-bottom:
 padding-bottom: 2px; margin-top: 22px; page-break-after: avoid; } h3 { font-size: 11.5pt; page-break-after: avoid; }
 table { border-collapse: collapse; margin: 8px 0; font-size: 9pt; page-break-inside: avoid; }
 th, td { border: 1px solid #bbb; padding: 2px 6px; } th { background: #eee; }
-img { width: 100%; page-break-inside: avoid; margin: 6px 0; }
+img { display: block; max-width: 75%; max-height: 110mm; width: auto; height: auto; margin: 6px auto;
+      page-break-inside: avoid; }
 code { font-family: Consolas, monospace; font-size: 9pt; background: #f3f3f3; padding: 0 2px; }
 hr { border: none; border-top: 1px solid #ccc; margin: 18px 0; }
 """
