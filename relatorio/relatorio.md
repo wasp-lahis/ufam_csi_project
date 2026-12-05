@@ -164,23 +164,23 @@ Ao todo são 30 gráficos: 15 séries e 15 mapas. Nos dois tipos, o eixo horizon
 - **Mapas de calor:** a escala de cores vai de 0 a 39 nos 15 mapas. Esse limite é o percentil 99,9 de todas as amplitudes, sem o par 1.
 - **Saturação:** o par 1 vale cerca de 115 e é quase constante. Se ele entrasse na escala, os demais pares ficariam com cor praticamente uniforme. Por isso, valores acima de 39 aparecem saturados, o que é indicado pela seta na barra de cores.
 
-![Figura 3.1 - FA](../resultados/figuras/secao3_painel_1_FA.png)
+![Figura 3.1 - FA](../equipe_14_secoes_1a5/resultados/figuras/secao3_painel_1_FA.png)
 
 *Figura 3.1 — Atividade FA (queda), gravações de ordem_selecao = 1 de s19, s21 e s22: séries do par 20 (acima) e mapas de calor dos 64 pares (abaixo).*
 
-![Figura 3.2 - GU](../resultados/figuras/secao3_painel_2_GU.png)
+![Figura 3.2 - GU](../equipe_14_secoes_1a5/resultados/figuras/secao3_painel_2_GU.png)
 
 *Figura 3.2 — Atividade GU (levantar-se), gravações de ordem_selecao = 1 de s19, s21 e s22: séries do par 20 (acima) e mapas de calor dos 64 pares (abaixo).*
 
-![Figura 3.3 - LD](../resultados/figuras/secao3_painel_3_LD.png)
+![Figura 3.3 - LD](../equipe_14_secoes_1a5/resultados/figuras/secao3_painel_3_LD.png)
 
 *Figura 3.3 — Atividade LD (deitar-se), gravações de ordem_selecao = 1 de s19, s21 e s22: séries do par 20 (acima) e mapas de calor dos 64 pares (abaixo).*
 
-![Figura 3.4 - SD](../resultados/figuras/secao3_painel_4_SD.png)
+![Figura 3.4 - SD](../equipe_14_secoes_1a5/resultados/figuras/secao3_painel_4_SD.png)
 
 *Figura 3.4 — Atividade SD (sentar-se), gravações de ordem_selecao = 1 de s19, s21 e s22: séries do par 20 (acima) e mapas de calor dos 64 pares (abaixo).*
 
-![Figura 3.5 - WA](../resultados/figuras/secao3_painel_5_WA.png)
+![Figura 3.5 - WA](../equipe_14_secoes_1a5/resultados/figuras/secao3_painel_5_WA.png)
 
 *Figura 3.5 — Atividade WA (caminhar), gravações de ordem_selecao = 1 de s19, s21 e s22: séries do par 20 (acima) e mapas de calor dos 64 pares (abaixo).*
 
@@ -276,23 +276,23 @@ Essa linha resume apenas a série de amplitudes do par 20 de uma única gravaç�
 
 As Figuras 4.1 a 4.5 (`resultados/figuras/caracteristica_<nome>.png`) apresentam uma característica cada. No eixo horizontal estão as cinco atividades (FA, GU, LD, SD e WA), cada uma indicada uma única vez, e no eixo vertical está o valor da característica, em unidades relativas (u.r.). Cada ponto corresponde a uma gravação, de modo que cada atividade reúne seis pontos e cada gráfico, 30. A cor identifica o participante (s19 em azul, s21 em vermelho e s22 em verde) e é a mesma nos cinco gráficos; o símbolo distingue a primeira gravação selecionada (círculo) da segunda (losango). Dentro de cada atividade, os pontos foram levemente deslocados na horizontal para não se sobreporem.
 
-![Figura 4.1](../resultados/figuras/caracteristica_media.png)
+![Figura 4.1](../equipe_14_secoes_1a5/resultados/figuras/caracteristica_media.png)
 
 *Figura 4.1 — Média das amplitudes do par 20 nas 30 gravações.*
 
-![Figura 4.2](../resultados/figuras/caracteristica_desvio_padrao.png)
+![Figura 4.2](../equipe_14_secoes_1a5/resultados/figuras/caracteristica_desvio_padrao.png)
 
 *Figura 4.2 — Desvio padrão (divisor N) das amplitudes do par 20.*
 
-![Figura 4.3](../resultados/figuras/caracteristica_pico_a_pico.png)
+![Figura 4.3](../equipe_14_secoes_1a5/resultados/figuras/caracteristica_pico_a_pico.png)
 
 *Figura 4.3 — Amplitude pico a pico das amplitudes do par 20.*
 
-![Figura 4.4](../resultados/figuras/caracteristica_mediana.png)
+![Figura 4.4](../equipe_14_secoes_1a5/resultados/figuras/caracteristica_mediana.png)
 
 *Figura 4.4 — Mediana das amplitudes do par 20.*
 
-![Figura 4.5](../resultados/figuras/caracteristica_media_diferencas_absolutas.png)
+![Figura 4.5](../equipe_14_secoes_1a5/resultados/figuras/caracteristica_media_diferencas_absolutas.png)
 
 *Figura 4.5 — Média das diferenças absolutas entre registros consecutivos do par 20.*
 
@@ -386,73 +386,73 @@ A média dos resíduos foi incluída porque é o resíduo que carrega o nível d
 
 **Exemplo completo de decomposição (s19_FA).** As Figuras 5.1 e 5.2 mostram, para as gravações A e B, a série real do par 20 após o ajuste de comprimento, as 7 IMFs e o resíduo. O título de cada figura identifica a dupla (participante s19, atividade FA) e o TXT de origem.
 
-![Figura 5.1](../resultados/figuras/decomposicao_s19_FA_A.png)
+![Figura 5.1](../equipe_14_secoes_1a5/resultados/figuras/decomposicao_s19_FA_A.png)
 
 *Figura 5.1 — Decomposição EEMD da série real A de s19_FA (participante s19, atividade FA, `csi_data_1724809062.txt`, N = 990): série, IMF1 a IMF7 e resíduo.*
 
-![Figura 5.2](../resultados/figuras/decomposicao_s19_FA_B.png)
+![Figura 5.2](../equipe_14_secoes_1a5/resultados/figuras/decomposicao_s19_FA_B.png)
 
 *Figura 5.2 — Decomposição EEMD da série real B de s19_FA (participante s19, atividade FA, `csi_data_1725413912.txt`, N = 990): série, IMF1 a IMF7 e resíduo.*
 
 **Comparação entre sinais reais e sintéticos (15 duplas).** As Figuras 5.3 a 5.17 (`resultados/figuras/comparacao_<dupla>.png`) trazem, cada uma, três gráficos alinhados verticalmente: Real A, Real B e Sintético, todos com N valores. O eixo horizontal é o índice do registro e o vertical é a amplitude em u.r., com os mesmos limites nos dois eixos para os três gráficos de cada figura, o que permite compará-los diretamente. Os nomes dos dois TXT de origem aparecem nos títulos dos gráficos e nas legendas das figuras.
 
-![Figura 5.3](../resultados/figuras/comparacao_s19_FA.png)
+![Figura 5.3](../equipe_14_secoes_1a5/resultados/figuras/comparacao_s19_FA.png)
 
 *Figura 5.3 — s19_FA: Real A (`csi_data_1724809062.txt`), Real B (`csi_data_1725413912.txt`) e Sintético s19_FA, cada um com N = 990 valores do par 20.*
 
-![Figura 5.4](../resultados/figuras/comparacao_s19_GU.png)
+![Figura 5.4](../equipe_14_secoes_1a5/resultados/figuras/comparacao_s19_GU.png)
 
 *Figura 5.4 — s19_GU: Real A (`csi_data_1724809846.txt`), Real B (`csi_data_1725414992.txt`) e Sintético s19_GU, cada um com N = 983 valores do par 20.*
 
-![Figura 5.5](../resultados/figuras/comparacao_s19_LD.png)
+![Figura 5.5](../equipe_14_secoes_1a5/resultados/figuras/comparacao_s19_LD.png)
 
 *Figura 5.5 — s19_LD: Real A (`csi_data_1724809773.txt`), Real B (`csi_data_1725414942.txt`) e Sintético s19_LD, cada um com N = 982 valores do par 20.*
 
-![Figura 5.6](../resultados/figuras/comparacao_s19_SD.png)
+![Figura 5.6](../equipe_14_secoes_1a5/resultados/figuras/comparacao_s19_SD.png)
 
 *Figura 5.6 — s19_SD: Real A (`csi_data_1724809477.txt`), Real B (`csi_data_1725413034.txt`) e Sintético s19_SD, cada um com N = 986 valores do par 20.*
 
-![Figura 5.7](../resultados/figuras/comparacao_s19_WA.png)
+![Figura 5.7](../equipe_14_secoes_1a5/resultados/figuras/comparacao_s19_WA.png)
 
 *Figura 5.7 — s19_WA: Real A (`csi_data_1724809318.txt`), Real B (`csi_data_1725416650.txt`) e Sintético s19_WA, cada um com N = 977 valores do par 20.*
 
-![Figura 5.8](../resultados/figuras/comparacao_s21_FA.png)
+![Figura 5.8](../equipe_14_secoes_1a5/resultados/figuras/comparacao_s21_FA.png)
 
 *Figura 5.8 — s21_FA: Real A (`csi_data_1726020381.txt`), Real B (`csi_data_1726020451.txt`) e Sintético s21_FA, cada um com N = 991 valores do par 20.*
 
-![Figura 5.9](../resultados/figuras/comparacao_s21_GU.png)
+![Figura 5.9](../equipe_14_secoes_1a5/resultados/figuras/comparacao_s21_GU.png)
 
 *Figura 5.9 — s21_GU: Real A (`csi_data_1726021903.txt`), Real B (`csi_data_1726022026.txt`) e Sintético s21_GU, cada um com N = 985 valores do par 20.*
 
-![Figura 5.10](../resultados/figuras/comparacao_s21_LD.png)
+![Figura 5.10](../equipe_14_secoes_1a5/resultados/figuras/comparacao_s21_LD.png)
 
 *Figura 5.10 — s21_LD: Real A (`csi_data_1726021848.txt`), Real B (`csi_data_1726021977.txt`) e Sintético s21_LD, cada um com N = 986 valores do par 20.*
 
-![Figura 5.11](../resultados/figuras/comparacao_s21_SD.png)
+![Figura 5.11](../equipe_14_secoes_1a5/resultados/figuras/comparacao_s21_SD.png)
 
 *Figura 5.11 — s21_SD: Real A (`csi_data_1726019371.txt`), Real B (`csi_data_1726019436.txt`) e Sintético s21_SD, cada um com N = 942 valores do par 20.*
 
-![Figura 5.12](../resultados/figuras/comparacao_s21_WA.png)
+![Figura 5.12](../equipe_14_secoes_1a5/resultados/figuras/comparacao_s21_WA.png)
 
 *Figura 5.12 — s21_WA: Real A (`csi_data_1726018420.txt`), Real B (`csi_data_1726018540.txt`) e Sintético s21_WA, cada um com N = 980 valores do par 20.*
 
-![Figura 5.13](../resultados/figuras/comparacao_s22_FA.png)
+![Figura 5.13](../equipe_14_secoes_1a5/resultados/figuras/comparacao_s22_FA.png)
 
 *Figura 5.13 — s22_FA: Real A (`csi_data_1726027482.txt`), Real B (`csi_data_1726027536.txt`) e Sintético s22_FA, cada um com N = 969 valores do par 20.*
 
-![Figura 5.14](../resultados/figuras/comparacao_s22_GU.png)
+![Figura 5.14](../equipe_14_secoes_1a5/resultados/figuras/comparacao_s22_GU.png)
 
 *Figura 5.14 — s22_GU: Real A (`csi_data_1726028622.txt`), Real B (`csi_data_1726028744.txt`) e Sintético s22_GU, cada um com N = 990 valores do par 20.*
 
-![Figura 5.15](../resultados/figuras/comparacao_s22_LD.png)
+![Figura 5.15](../equipe_14_secoes_1a5/resultados/figuras/comparacao_s22_LD.png)
 
 *Figura 5.15 — s22_LD: Real A (`csi_data_1726028574.txt`), Real B (`csi_data_1726028694.txt`) e Sintético s22_LD, cada um com N = 996 valores do par 20.*
 
-![Figura 5.16](../resultados/figuras/comparacao_s22_SD.png)
+![Figura 5.16](../equipe_14_secoes_1a5/resultados/figuras/comparacao_s22_SD.png)
 
 *Figura 5.16 — s22_SD: Real A (`csi_data_1726026566.txt`), Real B (`csi_data_1726026625.txt`) e Sintético s22_SD, cada um com N = 985 valores do par 20.*
 
-![Figura 5.17](../resultados/figuras/comparacao_s22_WA.png)
+![Figura 5.17](../equipe_14_secoes_1a5/resultados/figuras/comparacao_s22_WA.png)
 
 *Figura 5.17 — s22_WA: Real A (`csi_data_1726025695.txt`), Real B (`csi_data_1726025760.txt`) e Sintético s22_WA, cada um com N = 987 valores do par 20.*
 

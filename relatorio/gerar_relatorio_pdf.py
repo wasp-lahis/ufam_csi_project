@@ -1,11 +1,11 @@
 """
-Etapa opcional: converte relatorio/relatorio.md em relatorio/relatorio.pdf (com as figuras de ../resultados/figuras).
+Etapa opcional: converte relatorio/relatorio.md em relatorio/relatorio.pdf (com as figuras de ../equipe_14_secoes_1a5/resultados/figuras).
 
 Requer:
   * pacote "markdown" (pip install markdown) - usado apenas aqui;
   * Microsoft Edge ou Google Chrome instalado (impressão em PDF em modo headless).
 Uso (depois de executar_parte_1.py):
-  python relatorio/gerar_relatorio_pdf.py
+  python ../relatorio/gerar_relatorio_pdf.py   (a partir de equipe_14_secoes_1a5/)
 """
 import re
 import shutil
