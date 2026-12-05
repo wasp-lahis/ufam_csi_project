@@ -16,7 +16,6 @@ sinais sintéticos com EEMD.
 | 5 | `secao5_eemd.py` | Duas séries do par 20 por participante e atividade |
 | 6 | `executar_parte_1.py` | Execução integrada e conferência dos entregáveis |
 
-Consulte [LEIA-ME.txt](LEIA-ME.txt) para preparar o ambiente e executar.
+Consulte [LEIA-ME.txt](equipe_14_secoes_1a3/LEIA-ME.txt) para preparar o ambiente e executar.
 O projeto usa a base [Embedded_WiFi_Sensing](https://github.com/AlbanyArmenta0711/Embedded_WiFi_Sensing).
-O relatório completo está em [relatorio.pdf](relatorio.pdf), com fonte em
-[relatorio.tex](relatorio.tex).
+O relatório completo está em [relatorio.pdf](equipe_14_secoes_1a3/relatorio/relatorio.pdf).

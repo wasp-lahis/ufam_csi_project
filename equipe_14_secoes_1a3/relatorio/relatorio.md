@@ -164,23 +164,23 @@ Ao todo são 30 gráficos: 15 séries e 15 mapas. Nos dois tipos, o eixo horizon
 - **Mapas de calor:** a escala de cores vai de 0 a 39 nos 15 mapas. Esse limite é o percentil 99,9 de todas as amplitudes, sem o par 1.
 - **Saturação:** o par 1 vale cerca de 115 e é quase constante. Se ele entrasse na escala, os demais pares ficariam com cor praticamente uniforme. Por isso, valores acima de 39 aparecem saturados, o que é indicado pela seta na barra de cores.
 
-![Figura 3.1 - FA](resultados/figuras/secao3_painel_1_FA.png)
+![Figura 3.1 - FA](../resultados/figuras/secao3_painel_1_FA.png)
 
 *Figura 3.1 — Atividade FA (queda), gravações de ordem_selecao = 1 de s19, s21 e s22: séries do par 20 (acima) e mapas de calor dos 64 pares (abaixo).*
 
-![Figura 3.2 - GU](resultados/figuras/secao3_painel_2_GU.png)
+![Figura 3.2 - GU](../resultados/figuras/secao3_painel_2_GU.png)
 
 *Figura 3.2 — Atividade GU (levantar-se), gravações de ordem_selecao = 1 de s19, s21 e s22: séries do par 20 (acima) e mapas de calor dos 64 pares (abaixo).*
 
-![Figura 3.3 - LD](resultados/figuras/secao3_painel_3_LD.png)
+![Figura 3.3 - LD](../resultados/figuras/secao3_painel_3_LD.png)
 
 *Figura 3.3 — Atividade LD (deitar-se), gravações de ordem_selecao = 1 de s19, s21 e s22: séries do par 20 (acima) e mapas de calor dos 64 pares (abaixo).*
 
-![Figura 3.4 - SD](resultados/figuras/secao3_painel_4_SD.png)
+![Figura 3.4 - SD](../resultados/figuras/secao3_painel_4_SD.png)
 
 *Figura 3.4 — Atividade SD (sentar-se), gravações de ordem_selecao = 1 de s19, s21 e s22: séries do par 20 (acima) e mapas de calor dos 64 pares (abaixo).*
 
-![Figura 3.5 - WA](resultados/figuras/secao3_painel_5_WA.png)
+![Figura 3.5 - WA](../resultados/figuras/secao3_painel_5_WA.png)
 
 *Figura 3.5 — Atividade WA (caminhar), gravações de ordem_selecao = 1 de s19, s21 e s22: séries do par 20 (acima) e mapas de calor dos 64 pares (abaixo).*
 
@@ -246,81 +246,81 @@ Nas gravações de s19, a variação é alta e parecida em todas as janelas (dp 
 
 ### 4.1–4.3 Sinais utilizados e cálculo das características
 
-O código (`secao4_caracteristicas.py`) usa as amplitudes do par 20 calculadas na seção 3 para os 30 TXT selecionados na seção 2. Cada gravação é uma série separada, com **todos os seus registros na ordem original**, sem normalização, suavização ou corte. Por exemplo, s19-FA ordem 1 tem 990 registros e as cinco características são calculadas sobre esses 990 valores. Os 30 TXT estavam sem erros de formato (seção 1), então não houve substituição.
+Nesta seção, o script `secao4_caracteristicas.py` resume cada uma das 30 gravações selecionadas na seção 2 por meio de cinco características. Os cálculos usam as amplitudes do par 20 obtidas na seção 3. Cada gravação é tratada como uma série independente, com todos os seus registros na ordem original e sem normalização, suavização ou corte temporal. Assim, as características da gravação 1 de queda (FA) de s19, que tem 990 registros, são calculadas sobre esses 990 valores, e nenhuma série é concatenada com a de outro arquivo. Como os 30 TXT já tinham passado pela verificação de formato da seção 1 sem nenhum erro, não foi preciso substituir arquivos.
 
-As características são calculadas separadamente para cada série de N valores:
+Para uma série com N amplitudes, as cinco características são as seguintes.
 
-| Característica | Como é calculada | O que mede e para que serve |
-|---|---|---|
-| Média | Soma das amplitudes dividida por N. | Nível médio da amplitude na gravação. Serve para comparar o patamar do sinal entre pessoas, atividades e sessões. |
-| Mediana | Valor central das amplitudes ordenadas (média dos dois centrais quando N é par). | Nível típico, menos influenciado por picos e quedas isolados. Quando difere da média, indica assimetria ou extremos. |
-| Desvio padrão (DP) | Raiz da média dos quadrados das diferenças em relação à média, com divisor N (`np.std(..., ddof=0)`). | Quanto a amplitude se espalha em torno da média ao longo de toda a gravação: dispersão global. |
-| Amplitude pico a pico (PP) | Maior amplitude menos a menor (`np.ptp`). Para [2, 5, 3, 8]: 8 − 2 = 6. | Extensão total dos valores. Depende só dos dois extremos, por isso é sensível a eventos isolados. |
-| Média das diferenças absolutas (MDA) | Soma de \|x<sub>i+1</sub> − x<sub>i</sub>\| dividida por N − 1. Para [2, 5, 3, 8]: (3 + 2 + 5)/3 ≈ 3,33. | Mudança típica de um registro para o seguinte: variação por registro, não por segundo. Distingue sinais "agitados" de sinais que mudam devagar. |
+A **média** é a soma das amplitudes dividida por N. Ela indica o nível em torno do qual o sinal se manteve durante a gravação e permite comparar esse patamar entre pessoas, atividades e sessões.
 
-O código confere as fórmulas com os exemplos do enunciado (PP = 6 e MDA ≈ 3,33 para [2, 5, 3, 8]).
+A **mediana** é o valor central das amplitudes ordenadas (ou a média dos dois valores centrais, quando N é par). Ela também descreve o nível típico do sinal, mas é menos afetada por picos e quedas isolados. Quando média e mediana se afastam, há indício de assimetria ou de valores extremos na série.
+
+O **desvio padrão (DP)** é a raiz da média dos quadrados das diferenças entre cada amplitude e a média, com divisor N (`np.std(..., ddof=0)`). Ele mede quanto as amplitudes se espalham em torno da média ao longo de toda a gravação, ou seja, a dispersão global do sinal.
+
+A **amplitude pico a pico (PP)** é a diferença entre a maior e a menor amplitude da série (`np.ptp`); para [2, 5, 3, 8], vale 8 − 2 = 6. Ela mostra a extensão total dos valores observados, mas, por depender apenas dos dois extremos, é sensível a eventos isolados.
+
+A **média das diferenças absolutas entre registros consecutivos (MDA)** é a soma de |x<sub>i+1</sub> − x<sub>i</sub>| dividida por N − 1; para [2, 5, 3, 8], vale (3 + 2 + 5)/3 ≈ 3,33. Ela indica quanto a amplitude muda, em média, de um registro para o seguinte, e ajuda a distinguir sinais "agitados" de sinais que variam devagar. Trata-se de uma variação por registro, e não por segundo.
+
+Antes de processar as gravações, o script confere as fórmulas com os exemplos do enunciado (PP = 6 e MDA ≈ 3,33 para [2, 5, 3, 8]).
 
 ### 4.4 Resultados (`resultados/caracteristicas_reais.csv`)
 
-O CSV tem 30 linhas de dados, uma por gravação (3 participantes × 5 atividades × 2 gravações), com as colunas `participante`, `atividade`, `caminho_txt`, `n_registros`, `media`, `mediana`, `desvio_padrao`, `pico_a_pico` e `media_diferencas_absolutas`. A tabela completa, com o TXT de cada linha, está no **Anexo A**. Exemplo da primeira linha:
+O arquivo `caracteristicas_reais.csv` tem 30 linhas de dados, uma para cada gravação (3 participantes × 5 atividades × 2 gravações), além do cabeçalho. As colunas são `participante`, `atividade`, `caminho_txt`, `n_registros`, `media`, `mediana`, `desvio_padrao`, `pico_a_pico` e `media_diferencas_absolutas`. A tabela abaixo reproduz, como exemplo, a primeira linha; a tabela completa, com o TXT correspondente a cada linha, está no **Anexo A**.
 
 | participante | atividade | caminho_txt | n_registros | media | desvio_padrao | pico_a_pico |
 |---|---|---|---|---|---|---|
-| s19 | FA | Datasets/Activity/FA/s19/csi_data_1724809062.txt | 990 | 23,9945 | 3,8496 | 21,4364 |
+| s19 | FA | Datasets/Activity/FA/s19/csi_data_1724809062.txt | 990 | 23,9887 | 3,8511 | 21,4437 |
+
+Essa linha resume apenas a série de amplitudes do par 20 de uma única gravação de queda de s19; ela não representa os demais pares de CSI nem as outras gravações de s19.
 
 ### 4.5 Gráficos comparativos
 
-As Figuras 4.1 a 4.5 (`resultados/figuras/caracteristica_<nome>.png`) mostram uma característica cada. O eixo horizontal tem as cinco atividades (FA, GU, LD, SD e WA), cada uma indicada uma vez. O eixo vertical é o valor da característica em unidades relativas (u.r.). Cada ponto é uma gravação, então cada atividade tem seis pontos e cada gráfico tem 30. A **cor** identifica o participante (s19 azul, s21 vermelho, s22 verde), a mesma nos cinco gráficos, e o **símbolo** distingue a gravação 1 (círculo) da gravação 2 (losango). Os pontos de cada atividade foram deslocados lateralmente para não se sobreporem.
+As Figuras 4.1 a 4.5 (`resultados/figuras/caracteristica_<nome>.png`) apresentam uma característica cada. No eixo horizontal estão as cinco atividades (FA, GU, LD, SD e WA), cada uma indicada uma única vez, e no eixo vertical está o valor da característica, em unidades relativas (u.r.). Cada ponto corresponde a uma gravação, de modo que cada atividade reúne seis pontos e cada gráfico, 30. A cor identifica o participante (s19 em azul, s21 em vermelho e s22 em verde) e é a mesma nos cinco gráficos; o símbolo distingue a primeira gravação selecionada (círculo) da segunda (losango). Dentro de cada atividade, os pontos foram levemente deslocados na horizontal para não se sobreporem.
 
-![Figura 4.1](resultados/figuras/caracteristica_media.png)
+![Figura 4.1](../resultados/figuras/caracteristica_media.png)
 
 *Figura 4.1 — Média das amplitudes do par 20 nas 30 gravações.*
 
-![Figura 4.2](resultados/figuras/caracteristica_desvio_padrao.png)
+![Figura 4.2](../resultados/figuras/caracteristica_desvio_padrao.png)
 
 *Figura 4.2 — Desvio padrão (divisor N) das amplitudes do par 20.*
 
-![Figura 4.3](resultados/figuras/caracteristica_pico_a_pico.png)
+![Figura 4.3](../resultados/figuras/caracteristica_pico_a_pico.png)
 
 *Figura 4.3 — Amplitude pico a pico das amplitudes do par 20.*
 
-![Figura 4.4](resultados/figuras/caracteristica_mediana.png)
+![Figura 4.4](../resultados/figuras/caracteristica_mediana.png)
 
 *Figura 4.4 — Mediana das amplitudes do par 20.*
 
-![Figura 4.5](resultados/figuras/caracteristica_media_diferencas_absolutas.png)
+![Figura 4.5](../resultados/figuras/caracteristica_media_diferencas_absolutas.png)
 
 *Figura 4.5 — Média das diferenças absolutas entre registros consecutivos do par 20.*
 
 ### 4.6 Interpretação dos resultados
 
-**1. Duas gravações da mesma pessoa e atividade: características semelhantes ou diferenças acentuadas?**
+**1. Duas gravações da mesma pessoa e atividade apresentam características semelhantes ou diferenças acentuadas?**
 
-Depende do participante.
+A resposta depende do participante. Para s21 e s22, as duas gravações de uma mesma atividade costumam ter nível e MDA parecidos, enquanto o DP e a PP variam um pouco mais. Na queda (FA) de s21, por exemplo, as duas gravações ficaram próximas na média (18,88 e 18,66), no DP (1,96 e 2,03) e na MDA (2,09 e 2,08), como se vê nas Figuras 4.1, 4.2 e 4.5. Em WA de s22, as médias foram 14,76 e 14,72 e as MDA, 1,77 e 1,76. Já em SD de s21, apesar de médias próximas, o DP passou de 3,25 para 4,73. A principal exceção nesses dois participantes é LD de s22, cuja média subiu de 16,49 na primeira gravação para 20,23 na segunda, o que é coerente com a mudança de patamar perto do registro 600 observada na Figura 3.3.
 
-- **s21 e s22: em geral semelhantes no nível e na MDA; DP e PP variam mais** (ex.: DP de 3,25 e 4,73 em SD de s21). Em FA de s21, as duas gravações ficaram próximas em média (18,88 e 18,66), DP (1,96 e 2,03) e MDA (2,09 e 2,08) (Figs. 4.1, 4.2 e 4.5). Em WA de s22, as médias foram 14,76 e 14,72 e as MDA 1,77 e 1,76. A exceção é LD de s22, com média de 16,49 na gravação 1 e 20,23 na 2, coerente com a mudança de patamar perto do registro 600 vista na Figura 3.3.
-- **s19: diferenças acentuadas em quatro das cinco atividades.** A média da gravação 2 foi muito menor que a da gravação 1 em GU (27,52 → 13,64), LD (28,00 → 14,64), SD (27,82 → 20,48) e WA (26,25 → 10,16). Em LD, a mediana caiu de 27,01 para 13,00 e o DP subiu de 4,41 para 8,45 (Figs. 4.1, 4.2 e 4.4). FA foi a exceção (23,99 e 22,11).
-- **Por que s19 é diferente:** como registrado na seção 2, a gravação 1 de s19 é de 28/08/2024 e a gravação 2 de 04/09/2024, ou seja, de sessões diferentes. Em s21 e s22 as duas gravações são da mesma sessão. A mudança de sessão (posição de antenas, ambiente, pessoa) afeta o nível do par 20 mais do que a repetição da atividade.
+Em s19, por outro lado, as duas gravações diferem de forma acentuada em quatro das cinco atividades. A média da segunda gravação foi muito menor que a da primeira em GU (27,52 contra 13,64), LD (28,00 contra 14,64), SD (27,82 contra 20,48) e WA (26,25 contra 10,16). Em LD, a mediana caiu de 27,01 para 13,00 e o DP subiu de 4,41 para 8,45 (Figuras 4.1, 4.2 e 4.4). Apenas a queda manteve médias próximas (23,99 e 22,11). Uma explicação provável está nas datas: como registrado na seção 2, a primeira gravação de s19 é de 28/08/2024 e a segunda, de 04/09/2024, enquanto as duas gravações de s21 e de s22 vêm da mesma sessão. Mudanças entre sessões, como a posição das antenas, o ambiente ou a própria pessoa, parecem afetar o nível do par 20 mais do que a repetição da atividade.
 
-**2. Pessoas diferentes realizando a mesma atividade: valores semelhantes ou diferentes?**
+**2. Pessoas diferentes realizando a mesma atividade apresentam valores semelhantes ou diferentes?**
 
-Diferentes, principalmente no nível. Na gravação 1 de GU, as médias de s19, s21 e s22 foram 27,52, 15,12 e 20,88, e os DP 4,15, 2,44 e 2,56 (Figs. 4.1 e 4.2). s21 e s22 tiveram DP e PP próximos (2,44 e 2,56; 23,56 e 21,85), mas suas médias diferiram 5,76 u.r. Na gravação 1, s19 teve a maior média nas cinco atividades e também a maior MDA (3,55 a 4,37, contra 1,52 a 2,94 de s21 e s22; Fig. 4.5): seu sinal muda mais de um registro para o seguinte, coerente com a série "espinhosa" vista nos painéis da seção 3.
+Os valores diferem entre participantes, sobretudo no nível do sinal. Na primeira gravação de GU, as médias de s19, s21 e s22 foram 27,52, 15,12 e 20,88, e os DP, 4,15, 2,44 e 2,56 (Figuras 4.1 e 4.2). Mesmo quando a dispersão é parecida, o nível pode mudar: s21 e s22 tiveram DP e PP próximos nessa atividade (2,44 e 2,56; 23,56 e 21,85), mas suas médias ficaram 5,76 u.r. distantes. s19 se destaca dos demais: em sua primeira gravação, teve a maior média nas cinco atividades e também a maior MDA, entre 3,55 e 4,37, contra 1,52 a 2,94 nas primeiras gravações de s21 e s22 (Figura 4.5). Ou seja, o sinal de s19 muda mais de um registro para o seguinte, o que concorda com o aspecto "espinhoso" das suas séries nos painéis da seção 3.
 
-**3. Uma mesma pessoa em atividades diferentes: quais características mais diferem?**
+**3. Uma mesma pessoa realizando atividades diferentes: quais características apresentam maior diferença?**
 
-- **s21:** as médias de FA (18,66–18,88) superaram as de LD (13,12–13,45). A maior diferença ocorreu no **PP**: 11,48–12,49 em FA contra 27,45–29,02 em SD (Fig. 4.3). O maior DP de s21 foi na gravação 2 de SD (4,73) e o menor na gravação 1 de LD (1,80). A MDA mudou pouco entre atividades (1,73 a 2,94).
-- **s22:** a média variou de 13,05 (SD) a 20,88 (GU) e o PP de 12,49 (WA) a 21,85 (GU).
-- **s19:** a diferença entre suas duas sessões supera a diferença entre atividades, o que dificulta atribuir as variações à atividade.
+Como as características têm escalas diferentes, a comparação considerou tanto a diferença absoluta quanto a relativa entre a atividade de menor e a de maior valor, usando a média das duas gravações de cada atividade. Em valores absolutos, a média e a PP foram as que mais se afastaram. Para s21, a média foi de 13,28 em LD a 18,77 em FA, e a PP, de 11,99 em FA a 28,23 em SD, uma diferença de mais de 16 u.r. (Figuras 4.1 e 4.3). Para s22, a média foi de 13,51 em SD a 20,48 em GU, e a PP, de 15,36 em SD a 20,89 em GU.
 
-Em resumo, nível (média e mediana) e extremos (PP) foram as características que mais variaram entre atividades de uma mesma pessoa; a MDA foi a mais estável.
+Em termos relativos, porém, a característica que mais mudou entre atividades foi o DP, que praticamente dobrou da atividade mais estável para a mais dispersa nos três participantes: de 1,93 (LD) a 3,99 (SD) em s21, de 1,52 (FA) a 3,17 (LD) em s22 e de 3,11 (FA) a 6,43 (LD) em s19 (Figura 4.2). Em s21, a PP também mais que dobrou de FA para SD. A MDA foi a característica que menos variou em valor absoluto, com diferença inferior a 1,1 u.r. em todos os participantes (Figura 4.5). No caso de s19, a diferença entre as duas sessões é maior que a diferença entre atividades, o que torna difícil atribuir essas variações à atividade em si.
 
-**4. As atividades se sobrepõem? Isso dificulta distingui-las?**
+**4. As atividades apresentam valores sobrepostos? Isso dificulta distingui-las?**
 
-Sim. As cinco características se sobrepõem entre as atividades (Figs. 4.1 a 4.5). A média de FA variou de 16,59 a 23,99, dentro da faixa de WA (10,16 a 26,25). GU e LD se sobrepuseram no DP entre 2,44 e 5,57 u.r. A MDA de todas as atividades ficou entre 1,31 e 4,37, com faixas quase coincidentes. Por isso, um limiar sobre uma única característica não separaria as atividades nestas 30 gravações. A diferença entre pessoas e sessões (item 2 e s19 no item 1) é da mesma ordem ou maior que a diferença entre atividades.
+Sim. Nas cinco características, os valores de atividades diferentes se sobrepõem (Figuras 4.1 a 4.5). A média de FA variou de 16,59 a 23,99, intervalo inteiramente contido na faixa de WA (10,16 a 26,25). GU e LD se sobrepuseram no DP entre 2,44 e 5,57 u.r., e a MDA de todas as atividades ficou entre 1,31 e 4,37, com faixas quase coincidentes. Portanto, nestas 30 gravações, um limiar aplicado a uma única característica não separaria as atividades. Além disso, como mostrado nas respostas 1 e 2, a diferença entre pessoas e entre sessões é da mesma ordem ou maior que a diferença entre atividades, o que reforça essa dificuldade.
 
-**Outra observação.** A MDA e o DP medem coisas diferentes. Em LD de s19, a gravação 2 teve DP maior que a 1 (8,45 contra 4,41), mas MDA menor (2,54 contra 4,37): o sinal ocupou uma faixa ampla ao longo da gravação, mas mudou pouco de um registro para o seguinte.
+Vale notar ainda que a MDA e o DP medem aspectos distintos do sinal. Em LD de s19, a segunda gravação teve DP maior que a primeira (8,45 contra 4,41), mas MDA menor (2,54 contra 4,37): o sinal percorreu uma faixa ampla ao longo da gravação, mas mudou pouco de um registro para o seguinte.
 
-As conclusões se limitam às 30 gravações analisadas. A separação visual dos pontos não demonstra, por si só, que um classificador reconhecerá as atividades.
+Essas conclusões se limitam às 30 gravações analisadas. Além disso, a separação visual dos pontos nos gráficos não demonstra, por si só, que um classificador reconheceria corretamente as atividades.
 
 ---
 
@@ -328,26 +328,23 @@ As conclusões se limitam às 30 gravações analisadas. A separação visual do
 
 ### 5.1–5.2 Conceitos e código de referência
 
-- **EMD** (*Empirical Mode Decomposition*) decompõe uma série de forma adaptativa, sem bases fixas. A partir dos máximos e mínimos locais, interpola envoltórias superior e inferior e subtrai sua média repetidamente até extrair uma componente oscilatória.
-- **IMF** (*Intrinsic Mode Function*) é cada componente extraída: oscila em torno de zero, com número de extremos e de cruzamentos por zero diferindo no máximo de um. A IMF1 tem as oscilações mais rápidas; as de ordem maior, oscilações cada vez mais lentas.
-- **Resíduo** é o que sobra da série depois de retiradas as IMFs: a tendência ou nível de fundo, que muda lentamente. A série é igual à soma das IMFs mais o resíduo.
-- **EEMD** (*Ensemble EMD*) repete a EMD em várias cópias do sinal com ruído branco adicionado e faz a média, ponto a ponto, das componentes de mesma ordem. O ruído ajuda a separar as escalas e reduz a "mistura de modos" da EMD.
+O objetivo desta seção é gerar, para cada participante e atividade, um sinal sintético a partir de duas gravações reais e compará-lo com elas. A técnica usada pelos autores do artigo para isso é a EEMD, uma variante da EMD, e por isso convém apresentar brevemente os conceitos envolvidos.
 
-Na dupla s19_FA (Figuras 5.1 e 5.2), a IMF1 de A concentra as variações registro a registro (cerca de ±5 u.r.), as IMF2 a IMF4 oscilações de dezenas de registros, e as IMF5 a IMF7 ondas lentas de centenas de registros, com menos de ±2 u.r. O resíduo de A fica perto de 24 u.r. (entre cerca de 23,7 e 24,8): é o nível de fundo da série.
+A **EMD** (*Empirical Mode Decomposition*) decompõe uma série de forma adaptativa, sem recorrer a bases fixas como senos e cossenos. A partir dos máximos e mínimos locais do sinal, ela interpola uma envoltória superior e outra inferior e subtrai a média dessas envoltórias, repetindo o processo até isolar uma componente oscilatória. Cada componente extraída dessa forma é uma **IMF** (*Intrinsic Mode Function*): uma oscilação em torno de zero em que o número de extremos e o de cruzamentos por zero diferem no máximo em um. A IMF1 reúne as oscilações mais rápidas, e as IMFs de ordem maior representam oscilações cada vez mais lentas. O que sobra depois de retiradas todas as IMFs é o **resíduo**, que corresponde à tendência ou ao nível de fundo da série, de variação lenta. Assim, a série original é exatamente a soma das IMFs com o resíduo. A **EEMD** (*Ensemble EMD*) repete a EMD sobre várias cópias do sinal, cada uma com um ruído branco diferente adicionado, e faz a média, ponto a ponto, das componentes de mesma ordem. O ruído ajuda a separar melhor as escalas de oscilação e reduz a chamada "mistura de modos", em que uma mesma IMF da EMD acaba reunindo oscilações de escalas muito diferentes.
 
-O código da equipe (`secao5_eemd.py`) adapta três scripts dos autores, da pasta `Scripts`:
+A dupla s19_FA (Figuras 5.1 e 5.2) ilustra esses conceitos. Na gravação A, a IMF1 concentra as variações de um registro para o seguinte, com picos de até cerca de 8 u.r.; as IMF2 a IMF4 descrevem oscilações que duram dezenas de registros; e as IMF5 a IMF7 são ondas lentas, de centenas de registros, com menos de 2 u.r. de amplitude. O resíduo de A permanece entre 23,6 e 24,8 u.r. e representa o nível de fundo da série.
+
+O código da equipe, `secao5_eemd.py`, adapta três scripts dos autores localizados na pasta `Scripts`. A tabela abaixo resume o que foi mantido e o que foi alterado em cada um; a mesma descrição está no início do próprio script.
 
 | Script dos autores | Mantido | Adaptado pela equipe |
 |---|---|---|
-| `imf_generator.py` (decomposição) | EEMD do PyEMD com 100 ensaios, `noise_seed(5)` e no máximo 7 IMFs. | Só o par 20 (os autores processam várias subportadoras); N da dupla em vez de 850 registros fixos; sem salvar arquivos `.npy` intermediários; IMFs e resíduo obtidos com `get_imfs_and_residue()`. |
-| `imf_sample_builder.py` (seleção) | Alternância de origens por índice: IMF1 de A, IMF2 de B, IMF3 de A… | Usa só os índices de IMF presentes em A e em B; o resíduo não entra na alternância (os autores o tratam como a última "IMF"). |
-| `dataset_constructor.py` (soma) | Soma das componentes selecionadas (trecho *SYNTHETIC DATASET GENERATION*). | Soma da média dos resíduos de A e B; sem a divisão de treino e teste. |
-
-A origem e as alterações também estão descritas no início de `secao5_eemd.py`.
+| `imf_generator.py` (decomposição) | EEMD do PyEMD com 100 ensaios, `noise_seed(5)` e no máximo 7 IMFs. | Apenas o par 20, enquanto os autores processam várias subportadoras; comprimento N da dupla no lugar dos 850 registros fixos; nenhum arquivo `.npy` intermediário salvo; uso de `separate_trends=True` e de `get_imfs_and_residue()` para obter as IMFs e o resíduo separadamente. |
+| `imf_sample_builder.py` (seleção) | Alternância de origens por índice: IMF1 de A, IMF2 de B, IMF3 de A, e assim por diante. | Apenas os índices de IMF presentes em A e em B são usados, e o resíduo fica fora da alternância (os autores o tratam como a última "IMF"). |
+| `dataset_constructor.py` (soma) | Soma das componentes selecionadas, como no trecho *SYNTHETIC DATASET GENERATION*. | Acrescenta-se a média dos resíduos de A e B, e a divisão em treino e teste não é executada. |
 
 ### 5.3 Duplas de gravações
 
-Os 30 TXT formam 15 duplas, uma por participante e atividade, identificadas como `participante_atividade` (ex.: `s19_FA`). A gravação **A** é a de `ordem_selecao = 1` e a **B** a de `ordem_selecao = 2`. Para igualar os comprimentos, mantivemos os **primeiros N valores** de cada série, com N igual ao comprimento da mais curta. O corte é feito em cópias das séries na memória; os TXT originais não são alterados. Esse ajuste iguala os comprimentos, mas não alinha os instantes dos movimentos.
+Os 30 TXT selecionados formam 15 duplas, uma para cada combinação de participante e atividade, identificadas no formato `participante_atividade` (por exemplo, `s19_FA`). Em cada dupla, a gravação **A** é a de `ordem_selecao = 1` e a gravação **B** é a de `ordem_selecao = 2`; nenhuma dupla mistura participantes ou atividades. Como as duas séries raramente têm o mesmo tamanho, foram mantidos os **primeiros N valores** de cada uma, sendo N o comprimento da mais curta. Esse corte é feito em cópias das séries na memória, sem alterar os TXT originais. Vale lembrar que o ajuste iguala os comprimentos, mas não alinha os instantes em que os movimentos acontecem em A e em B.
 
 *Tabela 5.1 — Duplas: TXT de origem, quantidades originais, N utilizado e valores removidos (`resultados/duplas_eemd.csv`).*
 
@@ -371,119 +368,109 @@ Os 30 TXT formam 15 duplas, uma por participante e atividade, identificadas como
 
 ### 5.4 Decomposição e geração dos sinais sintéticos
 
-Para cada dupla, o código:
+Para cada dupla, o código aplica a EEMD separadamente às séries A e B, já com N valores, seleciona IMFs alternadas das duas origens e soma essas IMFs com a média dos resíduos, obtendo um sinal sintético de N valores. Ao final, os 15 vetores são salvos em `resultados/sinais_sinteticos.npz`, cada um sob a chave da sua dupla.
 
-1. aplica a EEMD **separadamente** às séries A e B, já com N valores;
-2. seleciona IMFs alternadas das duas origens;
-3. soma as IMFs selecionadas e a média dos resíduos, gerando um sinal sintético de N valores;
-4. salva os 15 vetores em `resultados/sinais_sinteticos.npz`, com o identificador da dupla como chave.
+**Biblioteca e configuração.** A decomposição usa a biblioteca EMD-signal, versão 1.6.4 (importada como PyEMD), por meio da classe `EEMD` com `trials=100`, `noise_width=0.05` (ruído gaussiano com desvio de 5% da amplitude pico a pico da série), `max_imf=7`, `separate_trends=True` e execução serial. A semente aleatória é 5 (`noise_seed(5)`), a mesma de `imf_generator.py`, e é reiniciada antes de cada série. Com isso, a execução é reproduzível: duas execuções completas geraram resultados idênticos.
 
-**Biblioteca e configuração.** EMD-signal 1.6.4 (importada como PyEMD), classe `EEMD` com `trials=100`, `noise_width=0.05` (ruído gaussiano com desvio de 5% da amplitude pico a pico da série), `max_imf=7`, `separate_trends=True` e execução serial. A **semente aleatória 5** (`noise_seed(5)`, a mesma de `imf_generator.py`) é reiniciada antes de cada série, então a execução é reproduzível: duas execuções completas geraram resultados idênticos.
+**Como a biblioteca entrega IMFs e resíduo.** Com `separate_trends=True`, o método `get_imfs_and_residue()` devolve uma matriz com as IMFs e, na última linha, a tendência média, além de um erro de fechamento. O código separa as IMFs e define o resíduo como a soma da tendência com esse erro de fechamento, o que equivale exatamente à série menos a soma das IMFs. Em s19_FA, o erro de fechamento tem desvio padrão de cerca de 0,1 u.r., ou 0,5% da amplitude pico a pico da série. Ele corresponde ao ruído que os 100 ensaios não conseguiram cancelar totalmente e aparece como a oscilação fina visível no resíduo das Figuras 5.1 e 5.2.
 
-**Como a biblioteca entrega IMFs e resíduo.** Com `separate_trends=True`, `get_imfs_and_residue()` devolve as IMFs com a tendência média na última linha, mais um erro de fechamento. O código separa as IMFs e define o **resíduo** como tendência + erro de fechamento, que é exatamente a série menos a soma das IMFs. Em s19_FA, o erro de fechamento tem desvio de cerca de 0,1 u.r. (0,5% do pico a pico da série): é o ruído que os 100 ensaios não cancelaram totalmente e aparece como a oscilação fina no resíduo das Figuras 5.1 e 5.2.
-
-**IMFs escolhidas e tratamento dos resíduos.** As 30 decomposições produziram 7 IMFs cada. Por isso, as 15 duplas usaram a mesma combinação:
+**IMFs escolhidas e tratamento dos resíduos.** Todas as 30 decomposições produziram 7 IMFs, de modo que as 15 duplas usaram a mesma combinação:
 
 > sintético = IMF1 A + IMF2 B + IMF3 A + IMF4 B + IMF5 A + IMF6 B + IMF7 A + (resíduo A + resíduo B) / 2
 
-A média dos resíduos foi adicionada porque o resíduo carrega o nível de fundo da série (≈24 u.r. em s19_FA), enquanto as IMFs oscilam em torno de zero. Sem ele, o sinal sintético ficaria centrado em zero, com valores negativos que não fazem sentido como amplitude. A média usa os dois resíduos, sem favorecer nenhuma origem. **Regra para quantidades diferentes de IMFs:** o código usa apenas os índices presentes nas duas decomposições, mantendo a mesma alternância sem completar modos ausentes, e soma a média dos resíduos. A regra está implementada, mas não foi necessária, porque todas as séries deram 7 IMFs.
+A média dos resíduos foi incluída porque é o resíduo que carrega o nível de fundo da série (cerca de 24 u.r. em s19_FA), enquanto as IMFs oscilam em torno de zero. Sem ele, o sinal sintético ficaria centrado em zero e teria valores negativos, que não fazem sentido como amplitude. Usar a média dos dois resíduos evita favorecer uma das origens. Para o caso de A e B terem quantidades diferentes de IMFs, a equipe adotou a regra sugerida no enunciado: usar apenas os índices presentes nas duas decomposições, mantendo a mesma alternância, sem completar os modos ausentes, e somar a média dos resíduos. Essa regra está implementada, mas não chegou a ser necessária, já que todas as séries resultaram em 7 IMFs.
 
-**Exemplo (s19_FA).** As séries A (`csi_data_1724809062.txt`, 990 valores) e B (`csi_data_1725413912.txt`, 993 valores, dos quais os 3 últimos foram removidos) foram decompostas separadamente por EEMD, ambas com N = 990. O sinal sintético foi formado por IMF1, IMF3, IMF5 e IMF7 de A, IMF2, IMF4 e IMF6 de B e a média dos resíduos de A e B. Ele tem 990 valores e está na chave `s19_FA` de `sinais_sinteticos.npz`.
+**Exemplo (s19_FA).** As séries A (`csi_data_1724809062.txt`, com 990 valores) e B (`csi_data_1725413912.txt`, com 993 valores, dos quais os 3 últimos foram descartados) foram decompostas separadamente por EEMD, ambas com N = 990. O sinal sintético foi formado pelas IMF1, IMF3, IMF5 e IMF7 de A, pelas IMF2, IMF4 e IMF6 de B e pela média dos resíduos de A e B. O resultado tem 990 valores e está armazenado na chave `s19_FA` de `sinais_sinteticos.npz`.
 
 ### 5.5 Visualização
 
-**Exemplo completo de decomposição (s19_FA).** As Figuras 5.1 e 5.2 mostram, para A e B, a série real do par 20 após o ajuste de comprimento, as 7 IMFs e o resíduo. O título identifica a dupla (participante s19, atividade FA) e o TXT de origem.
+**Exemplo completo de decomposição (s19_FA).** As Figuras 5.1 e 5.2 mostram, para as gravações A e B, a série real do par 20 após o ajuste de comprimento, as 7 IMFs e o resíduo. O título de cada figura identifica a dupla (participante s19, atividade FA) e o TXT de origem.
 
-![Figura 5.1](resultados/figuras/decomposicao_s19_FA_A.png)
+![Figura 5.1](../resultados/figuras/decomposicao_s19_FA_A.png)
 
 *Figura 5.1 — Decomposição EEMD da série real A de s19_FA (participante s19, atividade FA, `csi_data_1724809062.txt`, N = 990): série, IMF1 a IMF7 e resíduo.*
 
-![Figura 5.2](resultados/figuras/decomposicao_s19_FA_B.png)
+![Figura 5.2](../resultados/figuras/decomposicao_s19_FA_B.png)
 
 *Figura 5.2 — Decomposição EEMD da série real B de s19_FA (participante s19, atividade FA, `csi_data_1725413912.txt`, N = 990): série, IMF1 a IMF7 e resíduo.*
 
-**Comparação entre reais e sintéticos (15 duplas).** As Figuras 5.3 a 5.17 (`resultados/figuras/comparacao_<dupla>.png`) têm três gráficos alinhados verticalmente: Real A, Real B e Sintético, todos com N valores. O eixo horizontal é o índice do registro e o vertical a amplitude em u.r., com os **mesmos limites nos dois eixos** nos três gráficos de cada figura. Os nomes dos TXT de origem estão nos títulos dos gráficos e nas legendas abaixo.
+**Comparação entre sinais reais e sintéticos (15 duplas).** As Figuras 5.3 a 5.17 (`resultados/figuras/comparacao_<dupla>.png`) trazem, cada uma, três gráficos alinhados verticalmente: Real A, Real B e Sintético, todos com N valores. O eixo horizontal é o índice do registro e o vertical é a amplitude em u.r., com os mesmos limites nos dois eixos para os três gráficos de cada figura, o que permite compará-los diretamente. Os nomes dos dois TXT de origem aparecem nos títulos dos gráficos e nas legendas das figuras.
 
-![Figura 5.3](resultados/figuras/comparacao_s19_FA.png)
+![Figura 5.3](../resultados/figuras/comparacao_s19_FA.png)
 
 *Figura 5.3 — s19_FA: Real A (`csi_data_1724809062.txt`), Real B (`csi_data_1725413912.txt`) e Sintético s19_FA, cada um com N = 990 valores do par 20.*
 
-![Figura 5.4](resultados/figuras/comparacao_s19_GU.png)
+![Figura 5.4](../resultados/figuras/comparacao_s19_GU.png)
 
 *Figura 5.4 — s19_GU: Real A (`csi_data_1724809846.txt`), Real B (`csi_data_1725414992.txt`) e Sintético s19_GU, cada um com N = 983 valores do par 20.*
 
-![Figura 5.5](resultados/figuras/comparacao_s19_LD.png)
+![Figura 5.5](../resultados/figuras/comparacao_s19_LD.png)
 
 *Figura 5.5 — s19_LD: Real A (`csi_data_1724809773.txt`), Real B (`csi_data_1725414942.txt`) e Sintético s19_LD, cada um com N = 982 valores do par 20.*
 
-![Figura 5.6](resultados/figuras/comparacao_s19_SD.png)
+![Figura 5.6](../resultados/figuras/comparacao_s19_SD.png)
 
 *Figura 5.6 — s19_SD: Real A (`csi_data_1724809477.txt`), Real B (`csi_data_1725413034.txt`) e Sintético s19_SD, cada um com N = 986 valores do par 20.*
 
-![Figura 5.7](resultados/figuras/comparacao_s19_WA.png)
+![Figura 5.7](../resultados/figuras/comparacao_s19_WA.png)
 
 *Figura 5.7 — s19_WA: Real A (`csi_data_1724809318.txt`), Real B (`csi_data_1725416650.txt`) e Sintético s19_WA, cada um com N = 977 valores do par 20.*
 
-![Figura 5.8](resultados/figuras/comparacao_s21_FA.png)
+![Figura 5.8](../resultados/figuras/comparacao_s21_FA.png)
 
 *Figura 5.8 — s21_FA: Real A (`csi_data_1726020381.txt`), Real B (`csi_data_1726020451.txt`) e Sintético s21_FA, cada um com N = 991 valores do par 20.*
 
-![Figura 5.9](resultados/figuras/comparacao_s21_GU.png)
+![Figura 5.9](../resultados/figuras/comparacao_s21_GU.png)
 
 *Figura 5.9 — s21_GU: Real A (`csi_data_1726021903.txt`), Real B (`csi_data_1726022026.txt`) e Sintético s21_GU, cada um com N = 985 valores do par 20.*
 
-![Figura 5.10](resultados/figuras/comparacao_s21_LD.png)
+![Figura 5.10](../resultados/figuras/comparacao_s21_LD.png)
 
 *Figura 5.10 — s21_LD: Real A (`csi_data_1726021848.txt`), Real B (`csi_data_1726021977.txt`) e Sintético s21_LD, cada um com N = 986 valores do par 20.*
 
-![Figura 5.11](resultados/figuras/comparacao_s21_SD.png)
+![Figura 5.11](../resultados/figuras/comparacao_s21_SD.png)
 
 *Figura 5.11 — s21_SD: Real A (`csi_data_1726019371.txt`), Real B (`csi_data_1726019436.txt`) e Sintético s21_SD, cada um com N = 942 valores do par 20.*
 
-![Figura 5.12](resultados/figuras/comparacao_s21_WA.png)
+![Figura 5.12](../resultados/figuras/comparacao_s21_WA.png)
 
 *Figura 5.12 — s21_WA: Real A (`csi_data_1726018420.txt`), Real B (`csi_data_1726018540.txt`) e Sintético s21_WA, cada um com N = 980 valores do par 20.*
 
-![Figura 5.13](resultados/figuras/comparacao_s22_FA.png)
+![Figura 5.13](../resultados/figuras/comparacao_s22_FA.png)
 
 *Figura 5.13 — s22_FA: Real A (`csi_data_1726027482.txt`), Real B (`csi_data_1726027536.txt`) e Sintético s22_FA, cada um com N = 969 valores do par 20.*
 
-![Figura 5.14](resultados/figuras/comparacao_s22_GU.png)
+![Figura 5.14](../resultados/figuras/comparacao_s22_GU.png)
 
 *Figura 5.14 — s22_GU: Real A (`csi_data_1726028622.txt`), Real B (`csi_data_1726028744.txt`) e Sintético s22_GU, cada um com N = 990 valores do par 20.*
 
-![Figura 5.15](resultados/figuras/comparacao_s22_LD.png)
+![Figura 5.15](../resultados/figuras/comparacao_s22_LD.png)
 
 *Figura 5.15 — s22_LD: Real A (`csi_data_1726028574.txt`), Real B (`csi_data_1726028694.txt`) e Sintético s22_LD, cada um com N = 996 valores do par 20.*
 
-![Figura 5.16](resultados/figuras/comparacao_s22_SD.png)
+![Figura 5.16](../resultados/figuras/comparacao_s22_SD.png)
 
 *Figura 5.16 — s22_SD: Real A (`csi_data_1726026566.txt`), Real B (`csi_data_1726026625.txt`) e Sintético s22_SD, cada um com N = 985 valores do par 20.*
 
-![Figura 5.17](resultados/figuras/comparacao_s22_WA.png)
+![Figura 5.17](../resultados/figuras/comparacao_s22_WA.png)
 
 *Figura 5.17 — s22_WA: Real A (`csi_data_1726025695.txt`), Real B (`csi_data_1726025760.txt`) e Sintético s22_WA, cada um com N = 987 valores do par 20.*
 
 ### 5.6 Características dos sinais comparados (`resultados/caracteristicas_emd.csv`)
 
-As cinco características foram recalculadas para as três séries de cada dupla, usando os mesmos N valores: 30 séries reais ajustadas e 15 sintéticas, total de **45 linhas**. O CSV tem as colunas `id_dupla`, `participante`, `atividade`, `tipo` (`real_A`, `real_B` ou `sintetico`), `arquivo_A`, `arquivo_B`, `n_registros` e as cinco características, com os caminhos de A e B repetidos nas três linhas da dupla. A tabela completa está no **Anexo B**.
+As cinco características da seção 4 foram recalculadas para as três séries de cada dupla, sempre com os mesmos N valores. Para as séries reais, isso significa usar apenas os primeiros N valores, e não a série completa da seção 4; por isso, alguns valores reais diferem levemente dos do Anexo A. O resultado são 45 linhas: 30 referentes às séries reais ajustadas e 15 aos sinais sintéticos. O CSV tem as colunas `id_dupla`, `participante`, `atividade`, `tipo` (`real_A`, `real_B` ou `sintetico`), `arquivo_A`, `arquivo_B`, `n_registros` e as cinco características, com os caminhos de A e B repetidos nas três linhas de cada dupla. A tabela completa está no **Anexo B**.
 
 ### 5.7 Interpretação dos resultados
 
 **1. Quais comportamentos das séries reais aparecem no sinal sintético?**
 
-Valores locais (média e desvio em blocos de 100 registros) calculados sobre as séries das Figuras 5.3, 5.4, 5.15 e 5.12:
+Para responder a essa pergunta, foram calculados a média e o desvio padrão em blocos de 100 registros nas séries de algumas duplas. Em s19_FA, no trecho dos registros 501 a 600 (Figura 5.3), o sintético oscila em torno de um nível intermediário entre A e B: as médias locais foram 23,3 (A), 22,0 (B) e 22,6 u.r. (sintético), e os desvios, 3,2, 2,1 e 2,6 u.r. Em s19_GU (Figura 5.4), a média de B cai de 17,1 u.r. nos registros 401 a 500 para 5,5 u.r. nos registros 601 a 700, enquanto a de A sobe de 26,6 para 27,9 u.r. O sintético incorpora parte dessa queda de B, passando de 22,0 para 16,6 u.r., mas com menos contraste. Em s22_LD (Figura 5.15), a média de A sobe de 13,9 u.r. (registros 401 a 500) para 20,5 u.r. (registros 701 a 800), o que corresponde à mudança de patamar já observada na seção 3, enquanto a de B se mantém estável (de 21,8 para 21,0 u.r.); o sintético acompanha a elevação de A, indo de 16,9 para 21,1 u.r. Por fim, em s21_WA, nos registros 201 a 300 (Figura 5.12), as três séries têm a mesma média local (16,7 u.r.), mas o sintético apresenta dispersão menor (3,1 u.r.) do que A (3,4) e B (3,9).
 
-- **s19_FA, registros 501–600 (Fig. 5.3):** o sintético oscila em torno de um nível entre A e B. Médias locais de 23,3 (A), 22,0 (B) e 22,6 (sintético); desvios de 3,2, 2,1 e 2,6 u.r.
-- **s19_GU, registros 401–500 → 601–700 (Fig. 5.4):** a média de B cai de 17,1 para 5,5 u.r. e a de A sobe de 26,6 para 27,9. O sintético incorpora parte da queda de B, passando de 22,0 para 16,6 u.r., com menos contraste.
-- **s22_LD, registros 401–500 → 701–800 (Fig. 5.15):** a média de A sobe de 13,9 para 20,5 u.r. (a mudança de patamar vista na seção 3) e a de B fica estável (21,8 → 21,0). O sintético acompanha a elevação de A, de 16,9 para 21,1 u.r.
-- **s21_WA, registros 201–300 (Fig. 5.12):** as três médias são 16,7 u.r., mas o sintético tem menor dispersão local (3,1) que A (3,4) e B (3,9).
+De modo geral, o sintético herda o nível médio das duas origens, por causa da média dos resíduos, e as mudanças lentas de nível de uma delas, por meio das IMFs de ordem alta. Já os picos e quedas isolados das séries reais aparecem nele de forma atenuada.
 
-Em geral, o sintético herda o nível médio das duas origens (pela média dos resíduos) e as mudanças lentas de nível de uma delas (pelas IMFs de ordem alta). Os picos e quedas isolados das séries reais aparecem com menos intensidade.
+**2. Para cada dupla, quais características do sintético ficaram próximas ou diferentes das de A e B?**
 
-**2. Para cada dupla, quais características do sintético ficaram próximas ou diferentes de A e B?**
-
-Como critério descritivo, consideramos uma característica **próxima** quando o valor sintético difere no máximo 5% do valor da origem. Na Tabela 5.2, cada célula traz o valor sintético e as origens das quais ele ficou próximo: **A**, **B**, **AB** (ambas) ou **—** (diferença acima de 5% das duas).
+Como critério descritivo, uma característica do sintético foi considerada **próxima** de uma origem quando difere dela em no máximo 5%. Na Tabela 5.2, cada célula traz o valor sintético e indica de qual origem ele ficou próximo: **A**, **B**, **AB** (das duas) ou **—** (diferença acima de 5% em relação a ambas).
 
 *Tabela 5.2 — Valores sintéticos (u.r.) e proximidade com as origens ajustadas.*
 
@@ -505,31 +492,28 @@ Como critério descritivo, consideramos uma característica **próxima** quando 
 | s22_SD | 5.16 | 13,58 (AB) | 13,55 (A) | 1,69 (—) | 11,68 (—) | 1,74 (A) |
 | s22_WA | 5.17 | 14,76 (AB) | 14,70 (AB) | 1,63 (—) | 11,54 (—) | 1,74 (AB) |
 
-- **Nível (média e mediana):** a média ficou próxima das duas origens em 9 duplas (s19_FA, s21_FA, s21_LD, s21_SD, s21_WA, s22_FA, s22_GU, s22_SD e s22_WA) e só de A em s21_GU. Nas outras 5 (s19_GU, s19_LD, s19_SD, s19_WA e s22_LD), A e B têm níveis afastados e o sintético fica entre eles, longe dos dois. Em s19_WA, por exemplo, a média sintética foi 18,06 u.r., frente a 26,22 (A) e 10,16 (B). A mediana seguiu o mesmo padrão.
-- **MDA:** próxima de A nas 15 duplas (em 5 delas, também de B). Isso é coerente com a IMF1, que domina a variação registro a registro e vem de A. Em s19_WA, a MDA de 4,10 ficou próxima da de A (3,94).
-- **DP:** diferente das duas origens em 13 duplas. Nunca ficou acima das duas: foi menor que ambas em 7 duplas e ficou entre elas em 8. A soma de modos de séries diferentes, sem alinhamento, tende a atenuar a dispersão.
-- **PP:** diferente das duas origens em 11 duplas. Foi menor que o das duas origens em 11 duplas, ficou entre elas em 3 e acima em 1. Pode diminuir bastante, como em s22_GU (15,56, contra 21,85 em A e 19,93 em B) e s22_WA (11,54, contra 12,49 e 19,36), ou aumentar, como em s19_LD (35,17, maior que 25,66 de A e 33,44 de B).
+O nível do sinal, medido pela média e pela mediana, foi a característica mais bem preservada quando A e B tinham níveis parecidos. A média sintética ficou próxima das duas origens em 9 duplas (s19_FA, s21_FA, s21_LD, s21_SD, s21_WA, s22_FA, s22_GU, s22_SD e s22_WA) e próxima apenas de A em s21_GU. Nas outras 5 duplas (s19_GU, s19_LD, s19_SD, s19_WA e s22_LD), A e B têm níveis bem diferentes, e o sintético fica entre eles, longe de ambos. Em s19_WA, por exemplo, a média sintética foi de 18,06 u.r., contra 26,22 em A e 10,16 em B. A mediana seguiu o mesmo padrão.
+
+A MDA ficou próxima da de A nas 15 duplas e, em 5 delas, também da de B. Esse resultado é coerente com a construção do sinal: a variação de um registro para o seguinte é dominada pela IMF1, que sempre vem de A. Em s19_WA, por exemplo, a MDA sintética foi de 4,10, próxima da de A (3,94).
+
+O desvio padrão, por outro lado, ficou diferente das duas origens em 13 duplas. Em nenhum caso ele superou o de ambas: foi menor que os dois em 7 duplas e ficou entre eles nas outras 8. Isso sugere que somar modos de séries diferentes, sem alinhamento entre elas, tende a atenuar a dispersão. A amplitude pico a pico também se afastou das duas origens em 11 duplas, nas quais foi menor que a de A e a de B; nas demais, ficou entre elas em 3 duplas e acima de ambas em 1. Ela pode diminuir bastante, como em s22_GU (15,56 u.r., contra 21,85 em A e 19,93 em B) e em s22_WA (11,54, contra 12,49 e 19,36), mas também pode aumentar, como em s19_LD (35,17, acima de 25,66 em A e 33,44 em B).
 
 **3. Surgiram valores negativos ou amplitudes fora da faixa das séries reais?**
 
-Nenhum dos 15 vetores teve valores negativos ou acima do máximo das duas séries reais da dupla. Três valores ficaram **abaixo do mínimo** da dupla:
+Nenhum dos 15 sinais sintéticos teve valores negativos ou acima do máximo das duas séries reais da sua dupla. Apenas três valores, em duas duplas, ficaram abaixo do mínimo das séries reais:
 
 | Dupla | Mínimo das séries reais (u.r.) | Registro (valor sintético, u.r.) |
 |---|---|---|
 | s19_FA (Fig. 5.3) | 15,556 | 154 (14,933) |
 | s22_SD (Fig. 5.16) | 8,246 | 356 (7,533) e 358 (7,641) |
 
-Os valores foram **mantidos**, sem recorte. Eles continuam positivos, então ainda são amplitudes possíveis, mas mostram que somar modos de duas origens pode criar extremos que não existiam em nenhuma delas: quando IMFs de A e de B estão em fase num mesmo trecho, suas oscilações se somam. Manter a saída permite medir esse efeito. As outras 13 duplas ficaram dentro da faixa das séries reais.
+Esses valores foram mantidos, sem nenhum recorte. Como continuam positivos, ainda são amplitudes possíveis, mas mostram que a soma de modos de duas origens pode criar extremos que não existiam em nenhuma delas: quando IMFs de A e de B estão em fase num mesmo trecho, suas oscilações se somam. Manter a saída sem tratamento permite observar esse efeito. As outras 13 duplas ficaram inteiramente dentro da faixa das séries reais.
 
-**4. Quais limitações foram observadas?**
+**4. Quais limitações foram observadas na geração e na comparação?**
 
-- O sinal sintético usa um único par de CSI (o 20); o comportamento pode ser outro em outras subportadoras.
-- A combinação é feita por **ordem de IMF**. IMFs de mesma ordem em A e B podem representar oscilações de escalas diferentes, porque a EMD é adaptativa a cada série.
-- O corte nos primeiros N valores iguala os comprimentos, mas não alinha os movimentos. Sem anotação dos instantes, um evento de A pode ser somado a um trecho parado de B.
-- Em s19, A e B vêm de sessões diferentes, com níveis muito diferentes. O sintético fica num nível intermediário que não corresponde a nenhuma das duas gravações.
-- A EEMD com 100 ensaios deixa um ruído residual (erro de fechamento de ≈0,1 u.r. de desvio) e tem efeitos de borda no início e no fim das séries.
-- A análise usa o índice do registro, não o tempo físico.
-- As cinco características resumem só alguns aspectos do sinal. Semelhança visual ou estatística não comprova que os sintéticos melhoram o reconhecimento das atividades. Eles têm finalidade exploratória nesta etapa: seu uso em treinamento na Parte 2 dependerá da divisão entre treinamento, validação e teste, e só gravações de treinamento poderão originar sintéticos.
+A primeira limitação é que o sinal sintético foi gerado a partir de um único par de CSI, o 20, e o comportamento pode ser diferente em outras subportadoras. Além disso, as IMFs são combinadas pela ordem de extração, mas, como a EMD se adapta a cada série, IMFs de mesma ordem em A e em B podem representar oscilações de escalas diferentes. O corte nos primeiros N valores também iguala os comprimentos sem alinhar os movimentos: como a base não anota o instante em que cada movimento ocorre, um evento de A pode acabar somado a um trecho parado de B. No caso de s19, A e B vêm de sessões diferentes e têm níveis muito distintos, de modo que o sintético fica num nível intermediário que não corresponde a nenhuma das duas gravações. A própria EEMD, com 100 ensaios, deixa um ruído residual (erro de fechamento com desvio de cerca de 0,1 u.r.) e apresenta efeitos de borda no início e no fim das séries. Por fim, a análise usa o índice do registro, e não o tempo físico, e as cinco características resumem apenas alguns aspectos do sinal.
+
+É importante ressaltar que a semelhança visual ou estatística entre os sinais sintéticos e os reais não comprova, por si só, que os sintéticos melhoram o reconhecimento das atividades. Nesta etapa, eles têm finalidade exploratória. Seu eventual uso no treinamento de um classificador, na Parte 2, dependerá da divisão entre treinamento, validação e teste, e apenas gravações de treinamento poderão dar origem a sinais sintéticos.
 
 ---
 
@@ -552,13 +536,15 @@ As contagens não incluem o cabeçalho. Como a semente da EEMD é fixa, a execu�
 
 ## Conclusões e limitações
 
-- **Base:** os dados estão íntegros. São 1.647 gravações de 22 participantes, todas no formato correto, o que confere com o artigo.
-- **Seleção:** as 30 gravações da equipe foram escolhidas sem nenhum descarte.
-- **Pares sem informação:** os pares 1, 2 e 28–38 são constantes ou nulos e não trazem informação útil.
-- **Variabilidade:** no par 20, as diferenças entre pessoas e entre sessões são da mesma ordem ou maiores que as diferenças entre atividades. O caso mais forte é s19, cujas duas gravações vêm de sessões com uma semana de intervalo e diferem muito em nível em quatro atividades.
-- **Características:** média, mediana e PP foram as que mais variaram entre atividades; a MDA foi a mais estável. As cinco se sobrepõem entre as atividades, então nenhuma isolada separa as classes nestas gravações.
-- **Sinais sintéticos:** a recombinação por EEMD preservou o nível médio quando A e B tinham níveis parecidos (s21 e s22) e a MDA em todas as duplas. O DP e o PP mudaram na maioria das duplas. Três valores ficaram abaixo do mínimo real, sem valores negativos.
-- **Limitações:** um único par de CSI; 30 gravações de 3 participantes; sem anotação do instante dos movimentos; corte que não alinha os eventos; combinação de IMFs por ordem; uma única configuração de EEMD. Os sinais sintéticos são exploratórios e não foi avaliado se melhoram a classificação.
+A primeira etapa do trabalho mostrou que a base está íntegra. Foram inventariadas 1.647 gravações de 22 participantes, todas no formato esperado, número que confere com o informado no artigo. A partir desse inventário, a seleção das 30 gravações da equipe (duas por atividade para s19, s21 e s22) foi feita sem nenhum descarte, já que os primeiros TXT de cada pasta eram todos válidos. Na análise das amplitudes, observou-se ainda que os pares 1, 2 e 28 a 38 são constantes ou nulos e, portanto, não trazem informação útil para o reconhecimento das atividades.
+
+A análise do par 20 indicou que as diferenças entre pessoas e entre sessões de coleta são da mesma ordem ou maiores que as diferenças entre as próprias atividades. O caso mais evidente é o de s19: suas duas gravações de cada atividade vêm de sessões com uma semana de intervalo e diferem muito em nível em quatro das cinco atividades, o que sugere que as condições da sessão pesam tanto quanto o movimento realizado.
+
+Entre as cinco características calculadas, a média e a amplitude pico a pico (PP) foram as que mais se afastaram entre atividades em valores absolutos, e o desvio padrão, em termos relativos, chegando a dobrar de uma atividade para outra; a média das diferenças absolutas (MDA) foi a mais estável. Ainda assim, os valores das cinco características se sobrepõem entre as atividades, de modo que nenhuma delas, isoladamente, é capaz de separar as classes nestas gravações.
+
+Quanto aos sinais sintéticos, a recombinação de IMFs por EEMD preservou o nível médio quando as gravações A e B tinham níveis parecidos, como nas duplas de s21 e s22, e manteve a MDA em todas as duplas. Por outro lado, o desvio padrão e a PP mudaram na maioria das duplas. Apenas três valores sintéticos ficaram abaixo do mínimo das séries reais de origem, e nenhum foi negativo.
+
+Esses resultados devem ser lidos à luz de algumas limitações. A análise usou um único par de CSI e 30 gravações de apenas 3 participantes. A base não anota o instante em que cada movimento ocorre, e o corte das séries no tamanho N da dupla não alinha os eventos de A e B. Além disso, as IMFs foram combinadas pela ordem de extração, e foi testada uma única configuração de EEMD. Por esses motivos, os sinais sintéticos devem ser considerados exploratórios: não foi avaliado se eles melhoram o desempenho de um classificador, o que fica como etapa para trabalhos futuros.
 
 ## Referências
 

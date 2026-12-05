@@ -3,7 +3,7 @@ Stephany Castro da Silva e Lahis Gomes de Almeida
 Participantes da base: s19, s21 e s22
 
 1. Versões do Python e das bibliotecas
-   Testado em Python 3.12.10 (3.11 ou mais recente deve funcionar).
+   Python 3.12.10 (versão em que a solução foi testada).
    Bibliotecas, com as versões exatas em requirements.txt:
      numpy        2.5.5
      matplotlib   3.11.2
@@ -44,6 +44,9 @@ Participantes da base: s19, s21 e s22
    Só é preciso executar executar_parte_1.py. Ele roda as seções em ordem e,
    no final, confere os entregáveis (checklist da seção 6.4 do enunciado),
    marcando cada item com [OK] ou [FALHOU]. Duração: cerca de 3 minutos.
+
+   Os scripts de cada seção também podem ser executados separadamente, mas
+   sempre nesta ordem, porque cada seção usa os resultados das anteriores:
      secao1_inventario.py       Seção 1: inventário e contagens
      secao2_selecao.py          Seção 2: seleção das 30 gravações
      secao3_amplitudes.py       Seção 3: amplitudes, verificação e painéis
@@ -82,9 +85,18 @@ Participantes da base: s19, s21 e s22
      decomposicao_s19_FA_<A|B>.png        seção 5 (decomposição completa)
 
 7. Relatório
-   relatorio.pdf, gerado a partir de relatorio.md (seções 1 a 6, com as
-   figuras de resultados/figuras/). Para gerar o PDF de novo (etapa opcional,
-   que exige Microsoft Edge ou Google Chrome e o pacote markdown):
-     .\.venv\Scripts\python.exe -m pip install markdown
-     .\.venv\Scripts\python.exe gerar_relatorio_pdf.py
-   O script grava relatorio.html e relatorio.pdf nesta pasta.
+   Os arquivos do relatório ficam na pasta relatorio/:
+     relatorio.md            texto-fonte (seções 1 a 6), com as figuras de
+                             resultados/figuras/
+     relatorio.pdf           versão para entrega, gerada a partir do .md
+     relatorio.html          versão intermediária usada para gerar o PDF
+     gerar_relatorio_pdf.py  script que gera o HTML e o PDF
+   Para gerar o PDF de novo (etapa opcional, que exige Microsoft Edge ou
+   Google Chrome e o pacote markdown 3.11.4), a partir desta pasta:
+     Windows:
+       .\.venv\Scripts\python.exe -m pip install markdown==3.11.4
+       .\.venv\Scripts\python.exe relatorio\gerar_relatorio_pdf.py
+     Linux/macOS:
+       .venv/bin/python -m pip install markdown==3.11.4
+       .venv/bin/python relatorio/gerar_relatorio_pdf.py
+   O script grava relatorio.html e relatorio.pdf na pasta relatorio/.

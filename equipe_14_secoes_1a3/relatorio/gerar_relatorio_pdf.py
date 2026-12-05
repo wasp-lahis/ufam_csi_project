@@ -1,11 +1,11 @@
 """
-Etapa opcional: converte relatorio.md em relatorio.pdf (com as figuras de resultados/figuras).
+Etapa opcional: converte relatorio/relatorio.md em relatorio/relatorio.pdf (com as figuras de ../resultados/figuras).
 
 Requer:
   * pacote "markdown" (pip install markdown) - usado apenas aqui;
   * Microsoft Edge ou Google Chrome instalado (impressão em PDF em modo headless).
 Uso (depois de executar_parte_1.py):
-  python gerar_relatorio_pdf.py
+  python relatorio/gerar_relatorio_pdf.py
 """
 import re
 import shutil
@@ -26,7 +26,9 @@ CSS = """
 body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 10.5pt; line-height: 1.42; color: #111; }
 h1 { font-size: 18pt; margin-bottom: 4px; } h2 { font-size: 14pt; border-bottom: 1px solid #999;
 padding-bottom: 2px; margin-top: 22px; page-break-after: avoid; } h3 { font-size: 11.5pt; page-break-after: avoid; }
-table { border-collapse: collapse; margin: 8px 0; font-size: 9pt; page-break-inside: avoid; }
+p, li { text-align: justify; hyphens: auto; }
+p.legenda { text-align: center; margin: 4px 8% 12px; }
+table { border-collapse: collapse; margin: 8px auto; font-size: 9pt; page-break-inside: avoid; }
 th, td { border: 1px solid #bbb; padding: 2px 6px; } th { background: #eee; }
 img { display: block; max-width: 75%; max-height: 110mm; width: auto; height: auto; margin: 6px auto;
       page-break-inside: avoid; }
@@ -47,6 +49,8 @@ def main():
     # O relatório usa recuo de 2 espaços em sub-listas (padrão GitHub); a biblioteca markdown exige 4.
     texto = re.sub(r"^( +)", lambda m: " " * (2 * len(m.group(1))), texto, flags=re.MULTILINE)
     corpo = markdown.markdown(texto, extensions=["tables", "sane_lists"])
+    # Legendas (parágrafos em itálico que começam com "Figura" ou "Tabela") ficam centralizadas.
+    corpo = re.sub(r"<p><em>(?=(?:Figura|Tabela) )", '<p class="legenda"><em>', corpo)
     html = (f'<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">'
             f"<title>Relatório - Equipe 14</title><style>{CSS}</style></head><body>{corpo}</body></html>")
     arq_html = PASTA / "relatorio.html"
