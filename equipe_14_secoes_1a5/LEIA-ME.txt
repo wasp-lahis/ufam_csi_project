@@ -1,0 +1,85 @@
+TRABALHO FINAL — PARTE 1 — EQUIPE 14
+Stephany Castro da Silva e Lahis Gomes de Almeida
+Participantes da base: s19, s21 e s22
+
+1. Versões do Python e das bibliotecas
+   Python 3.12.10 (versão em que a solução foi testada).
+   Bibliotecas, com as versões exatas em requirements.txt:
+     numpy        2.5.5
+     matplotlib   3.11.2
+     scipy        1.17.0
+     EMD-signal   1.6.4   (importada como PyEMD; usada na EEMD da seção 5)
+     tqdm         4.70.1  (dependência usada pelo PyEMD)
+
+2. Base de dados (não incluída nesta entrega)
+   Baixe e extraia o ZIP Embedded_WiFi_Sensing. A raiz da base é a pasta
+   Embedded_WiFi_Sensing-main que contém Datasets/Activity. Se o ZIP criar
+   uma pasta dentro de outra, use a interna.
+
+3. Onde informar o caminho da base e o ID da equipe: config.py
+   Abra config.py e edite, no bloco do início do arquivo:
+     CAMINHO_BASE = r"C:\caminho\para\Embedded_WiFi_Sensing-main"
+     ID_EQUIPE    = 14
+   Salve o arquivo. O ID da equipe seleciona os participantes conforme a
+   tabela da seção 2.2 do enunciado (equipe 14: s19, s21 e s22).
+
+   Alternativas para o caminho da base, se CAMINHO_BASE ficar vazio (""):
+   - colocar a pasta Embedded_WiFi_Sensing-main ao lado desta pasta, ela é
+     encontrada automaticamente (com ou sem a pasta duplicada do ZIP);
+   - ou definir a variável de ambiente RAIZ_BASE_CSI com o caminho.
+
+4. Instalação e execução
+   Abra um terminal nesta pasta (a que contém executar_parte_1.py).
+
+   Windows (PowerShell):
+     python -m venv .venv
+     .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+     .\.venv\Scripts\python.exe executar_parte_1.py
+
+   Linux/macOS:
+     python3 -m venv .venv
+     .venv/bin/python -m pip install -r requirements.txt
+     .venv/bin/python executar_parte_1.py
+
+   Só é preciso executar executar_parte_1.py. Ele roda as seções em ordem e,
+   no final, confere os entregáveis (checklist da seção 6.4 do enunciado),
+   marcando cada item com [OK] ou [FALHOU]. Duração: cerca de 3 minutos.
+
+   Os scripts de cada seção também podem ser executados separadamente, mas
+   sempre nesta ordem, porque cada seção usa os resultados das anteriores:
+     secao1_inventario.py       Seção 1: inventário e contagens
+     secao2_selecao.py          Seção 2: seleção das 30 gravações
+     secao3_amplitudes.py       Seção 3: amplitudes, verificação e painéis
+     secao4_caracteristicas.py  Seção 4: cinco características (par 20)
+     secao5_eemd.py             Seção 5: EEMD, duplas e sinais sintéticos
+     config.py / comum.py       configuração e funções compartilhadas
+
+   Para refazer a partir de uma seção, reaproveitando os resultados já
+   salvos das anteriores:  executar_parte_1.py --a-partir-da-secao 4
+   Os TXT originais da base continuam necessários nas seções 3 a 5.
+
+5. Reprodutibilidade
+   A EEMD (seção 5) usa a semente aleatória 5 (noise_seed(5), a mesma de
+   Scripts/imf_generator.py), 100 ensaios, ruído gaussiano com desvio de 5%
+   da amplitude pico a pico da série (noise_width=0,05) e até 7 IMFs, com
+   execução serial. Repetir a execução gera os mesmos
+   resultados. A origem de cada trecho adaptado dos scripts dos autores e as
+   alterações realizadas estão descritas no início de secao5_eemd.py.
+
+6. Onde os resultados são salvos: resultados/ (nesta pasta)
+   inventario_gravacoes.csv     1.647 TXT inventariados (inclui problemas)
+   contagem_gravacoes.csv       contagens por participante e atividade
+   arquivos_desconsiderados.csv TXT descartados na seleção (se houver)
+   selecao_30_gravacoes.csv     30 TXT selecionados
+   verificacao_amplitude.txt    linha de verificação do cálculo (seção 3)
+   estatisticas_secao3.txt      faixas e trechos usados nos painéis
+   resumo_secao1.txt            resumo do inventário
+   caracteristicas_reais.csv    30 séries completas do par 20
+   caracteristicas_emd.csv      45 séries (30 reais ajustadas + 15 sintéticas)
+   duplas_eemd.csv              15 duplas: arquivos, N, removidos, IMFs
+   sinais_sinteticos.npz        15 vetores, chave = dupla (ex.: s19_FA)
+   figuras/                     27 PNG:
+     secao3_painel_<n>_<atividade>.png    seção 3 (5 painéis, 30 gráficos)
+     caracteristica_<nome>.png            seção 4 (5 gráficos)
+     comparacao_<dupla>.png               seção 5 (15 figuras)
+     decomposicao_s19_FA_<A|B>.png        seção 5 (decomposição completa)

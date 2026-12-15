@@ -1,0 +1,1922 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Relatório - Equipe 14</title><style>
+@page { size: A4; margin: 16mm 14mm; }
+body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 10.5pt; line-height: 1.42; color: #111; }
+h1 { font-size: 18pt; margin-bottom: 4px; } h2 { font-size: 14pt; border-bottom: 1px solid #999;
+padding-bottom: 2px; margin-top: 22px; page-break-after: avoid; } h3 { font-size: 11.5pt; page-break-after: avoid; }
+p, li { text-align: justify; hyphens: auto; }
+p.legenda { text-align: center; margin: 4px 8% 12px; }
+table { border-collapse: collapse; margin: 8px auto; font-size: 9pt; page-break-inside: avoid; }
+th, td { border: 1px solid #bbb; padding: 2px 6px; } th { background: #eee; }
+img { display: block; max-width: 75%; max-height: 110mm; width: auto; height: auto; margin: 6px auto;
+      page-break-inside: avoid; }
+code { font-family: Consolas, monospace; font-size: 9pt; background: #f3f3f3; padding: 0 2px; }
+hr { border: none; border-top: 1px solid #ccc; margin: 18px 0; }
+</style></head><body><h1>Trabalho final — Parte 1</h1>
+<p><strong>Tópicos em Redes Móveis 2026</strong></p>
+<p><strong>Equipe 14:</strong> Stephany Castro da Silva; Lahis Gomes de Almeida</p>
+<p><strong>Participantes da base atribuídos:</strong> s19, s21 e s22</p>
+<h2>Objetivo</h2>
+<p>Organizar e verificar as gravações de CSI de cinco atividades humanas: FA (queda), GU (levantar-se), LD (deitar-se), SD (sentar-se) e WA (caminhar). Em seguida:</p>
+<ul>
+<li>selecionar as 30 gravações da equipe e calcular e visualizar as amplitudes de CSI (seções 1 a 3);</li>
+<li>calcular cinco características da amplitude do par 20 e comparar participantes, atividades e repetições (seção 4);</li>
+<li>gerar sinais sintéticos por EEMD a partir de duas gravações reais da mesma pessoa e atividade e compará-los com as séries de origem (seção 5).</li>
+</ul>
+<p>A base vem do repositório <em>Embedded_WiFi_Sensing</em> e do artigo <em>Tools and Methods for Achieving Wi-Fi Sensing in Embedded Devices</em> (Sensors, 2025).</p>
+<p>Todos os resultados foram gerados pelos scripts da equipe, executados em ordem por um único comando, <code>python executar_parte_1.py</code>:</p>
+<ul>
+<li><code>secao1_inventario.py</code>, <code>secao2_selecao.py</code>, <code>secao3_amplitudes.py</code>, <code>secao4_caracteristicas.py</code> e <code>secao5_eemd.py</code>, um por seção;</li>
+<li><code>config.py</code> (caminho da base e ID da equipe) e <code>comum.py</code> (funções compartilhadas).</li>
+</ul>
+<p>As instruções de execução estão em <code>LEIA-ME.txt</code>. Os arquivos gerados ficam em <code>resultados/</code> e as figuras em <code>resultados/figuras/</code>.</p>
+<hr />
+<h2>1. Organizar e verificar as gravações de atividades</h2>
+<h3>1.1 Organização da base</h3>
+<p>A pasta <code>Datasets/Activity</code> contém cinco subpastas, uma por atividade. Cada atividade tem 22 subpastas de participantes (s1 a s24, sem s18 e s20), e cada subpasta guarda os arquivos <code>csi_data_&lt;timestamp&gt;.txt</code>. Cada arquivo é <strong>uma gravação</strong>. Cada linha é <strong>um registro de CSI</strong>, ou seja, um pacote Wi-Fi recebido, com 129 valores: 1 valor temporal e 64 pares (imaginária, real).</p>
+<h3>1.2 Inventário das gravações (<code>resultados/inventario_gravacoes.csv</code>)</h3>
+<p>O código percorre as cinco atividades e as subpastas de participantes. Ele grava uma linha por TXT com as colunas <code>atividade</code>, <code>participante</code>, <code>caminho_txt</code>, <code>total_registros</code>, <code>registros_formato_valido</code> e <code>problemas_leitura</code>. Exemplo das primeiras linhas:</p>
+<table>
+<thead>
+<tr>
+<th>atividade</th>
+<th>participante</th>
+<th>caminho_txt</th>
+<th>total_registros</th>
+<th>registros_formato_valido</th>
+<th>problemas_leitura</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FA</td>
+<td>s1</td>
+<td>Datasets/Activity/FA/s1/csi_data_1720464506.txt</td>
+<td>994</td>
+<td>994</td>
+<td>nenhum</td>
+</tr>
+<tr>
+<td>FA</td>
+<td>s1</td>
+<td>Datasets/Activity/FA/s1/csi_data_1720464592.txt</td>
+<td>991</td>
+<td>991</td>
+<td>nenhum</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Resultado da verificação:</strong></p>
+<ul>
+<li><strong>TXT inventariados:</strong> 1.647, ou seja, 1.647 linhas de dados no CSV, sem contar o cabeçalho.</li>
+<li><strong>Registros:</strong> 1.623.376 linhas não vazias. Todas têm 129 valores numéricos finitos.</li>
+<li><strong>Problemas:</strong> nenhum arquivo vazio, ilegível ou com linha fora do formato. <code>problemas_leitura = nenhum</code> em todos.</li>
+<li><strong>Registros por gravação:</strong> entre 866 e 1.001. Essa variação é esperada e não é um erro.</li>
+<li><strong>Conferência:</strong> a linha de exemplo do enunciado, <code>FA/s1/csi_data_1720464506.txt</code>, tem 994 registros válidos de 994.</li>
+</ul>
+<h3>1.3 Contagem de gravações por participante e atividade (<code>resultados/contagem_gravacoes.csv</code>)</h3>
+<p>Cada célula informa <strong>quantos arquivos TXT</strong> existem na pasta. Não informa quantos registros há dentro deles.</p>
+<table>
+<thead>
+<tr>
+<th>Participante</th>
+<th>FA</th>
+<th>GU</th>
+<th>LD</th>
+<th>SD</th>
+<th>WA</th>
+<th>Total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>s1</td>
+<td>14</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>74</td>
+</tr>
+<tr>
+<td>s2</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>75</td>
+</tr>
+<tr>
+<td>s3</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>75</td>
+</tr>
+<tr>
+<td>s4</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>75</td>
+</tr>
+<tr>
+<td>s5</td>
+<td>15</td>
+<td>14</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>74</td>
+</tr>
+<tr>
+<td>s6</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>75</td>
+</tr>
+<tr>
+<td>s7</td>
+<td>14</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>74</td>
+</tr>
+<tr>
+<td>s8</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>75</td>
+</tr>
+<tr>
+<td>s9</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>16</td>
+<td>76</td>
+</tr>
+<tr>
+<td>s10</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>75</td>
+</tr>
+<tr>
+<td>s11</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>75</td>
+</tr>
+<tr>
+<td>s12</td>
+<td>15</td>
+<td>14</td>
+<td>14</td>
+<td>16</td>
+<td>15</td>
+<td>74</td>
+</tr>
+<tr>
+<td>s13</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>75</td>
+</tr>
+<tr>
+<td>s14</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>16</td>
+<td>14</td>
+<td>75</td>
+</tr>
+<tr>
+<td>s15</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>75</td>
+</tr>
+<tr>
+<td>s16</td>
+<td>14</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>74</td>
+</tr>
+<tr>
+<td>s17</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>75</td>
+</tr>
+<tr>
+<td><strong>s19</strong></td>
+<td>15</td>
+<td>16</td>
+<td>16</td>
+<td>15</td>
+<td>15</td>
+<td>77</td>
+</tr>
+<tr>
+<td><strong>s21</strong></td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>75</td>
+</tr>
+<tr>
+<td><strong>s22</strong></td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>75</td>
+</tr>
+<tr>
+<td>s23</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>15</td>
+<td>75</td>
+</tr>
+<tr>
+<td>s24</td>
+<td>15</td>
+<td>15</td>
+<td>14</td>
+<td>15</td>
+<td>15</td>
+<td>74</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td><strong>327</strong></td>
+<td><strong>329</strong></td>
+<td><strong>329</strong></td>
+<td><strong>332</strong></td>
+<td><strong>330</strong></td>
+<td><strong>1.647</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Comparação com o artigo (1.647 gravações e 22 participantes):</strong></p>
+<ul>
+<li><strong>Gravações:</strong> o total obtido, 1.647, é igual ao do artigo.</li>
+<li><strong>Participantes:</strong> existem 22 pastas de participantes em cada atividade, e as 22 têm gravações nas cinco atividades. Não há pasta vazia. O número de pastas existentes e o de participantes com gravações coincidem, e são iguais ao valor do artigo (22).</li>
+<li><strong>Numeração:</strong> os identificadores vão até s24, mas <strong>s18 e s20 não existem</strong>. Por isso o maior identificador (24) é diferente do número de participantes (22). A lacuna é só de numeração e não indica gravações perdidas.</li>
+<li>
+<p><strong>Distribuição:</strong> o protocolo de 15 gravações por célula daria 22 × 5 × 15 = 1.650. Treze células são diferentes de 15:</p>
+<ul>
+<li>oito têm 14 gravações: s1-FA, s5-GU, s7-FA, s12-GU, s12-LD, s14-WA, s16-FA e s24-LD;</li>
+<li>cinco têm 16 gravações: s9-WA, s12-SD, s14-SD, s19-GU e s19-LD.</li>
+</ul>
+<p>A conta fecha: 1.650 − 8 + 5 = 1.647. A diferença está na distribuição, não no total.</p>
+</li>
+</ul>
+<h3>Desafios da seção 1 e como foram resolvidos</h3>
+<ol>
+<li><strong>Gravação × registro.</strong> Para não confundir os dois termos, definimos que gravação é um arquivo TXT e registro é uma linha não vazia. A tabela 1.3 conta arquivos. O inventário conta linhas.</li>
+<li><strong>Escopo.</strong> O repositório também tem <code>Breathing(experimental)</code>, arquivos NPY, modelos e <code>CMakeLists.txt</code>. O código percorre apenas <code>Datasets/Activity/{FA,GU,LD,SD,WA}</code> e aceita somente nomes no padrão <code>csi_data_&lt;números&gt;.txt</code>. Qualquer outro arquivo seria listado como ignorado. Nenhum foi encontrado.</li>
+<li><strong>Ordem dos participantes.</strong> A ordem alfabética coloca s10 antes de s2. Usamos ordenação numérica (função <code>chave_participante</code>).</li>
+<li><strong>Formato válido.</strong> Linhas vazias não contam como registro. Uma linha válida tem exatamente 129 campos convertíveis em número finito (<code>float</code> e <code>math.isfinite</code>). Quando há erro, o número da linha e o motivo ficam registrados em <code>problemas_leitura</code>.</li>
+<li><strong>Falhas de leitura.</strong> A leitura usa <code>utf-8-sig</code> (que remove um eventual BOM) e <code>errors="replace"</code>, dentro de <code>try/except</code>. Assim, um arquivo com defeito é registrado no inventário em vez de interromper a execução.</li>
+<li><strong>Diferenças em relação ao artigo.</strong> O código separa pastas existentes, participantes com gravações e participantes com as cinco atividades. Ele também lista os IDs ausentes e as células diferentes de 15 (<code>resultados/resumo_secao1.txt</code>).</li>
+<li><strong>Portabilidade.</strong> A raiz da base é configurável em <code>config.py</code> (<code>CAMINHO_BASE</code>), pela variável de ambiente <code>RAIZ_BASE_CSI</code> ou localizada automaticamente ao lado da pasta do projeto. O <code>caminho_txt</code> é gravado relativo à raiz, com separador <code>/</code>.</li>
+</ol>
+<hr />
+<h2>2. Selecionar as 30 gravações de análise</h2>
+<p><strong>ID da equipe:</strong> 14. <strong>Participantes da base:</strong> s19, s21 e s22.</p>
+<p>Para cada participante e atividade, o código (<code>secao2_selecao.py</code>):</p>
+<ol>
+<li>pega no inventário os TXT da pasta <code>Datasets/Activity/&lt;atividade&gt;/&lt;participante&gt;</code>;</li>
+<li>ordena os nomes em ordem crescente;</li>
+<li>escolhe os dois primeiros com <code>total_registros &gt; 0</code>, <code>registros_formato_valido = total_registros</code> e <code>problemas_leitura = nenhum</code>.</li>
+</ol>
+<p><strong>Resultado:</strong></p>
+<ul>
+<li><code>resultados/selecao_30_gravacoes.csv</code> tem 30 linhas de dados, com as colunas <code>participante</code>, <code>atividade</code>, <code>caminho_txt</code>, <code>ordem_selecao</code> e <code>n_registros</code>.</li>
+<li>As 30 gravações estão identificadas nesse CSV.</li>
+</ul>
+<p><strong>Arquivos desconsiderados, motivos e substitutos:</strong> nenhum. Os dois primeiros TXT de cada pasta eram válidos, então não houve substituição. O arquivo <code>resultados/arquivos_desconsiderados.csv</code> contém só o cabeçalho. Se houvesse descartes, cada linha registraria o arquivo, o motivo e o substituto.</p>
+<p><strong>Observação sobre s19:</strong></p>
+<ul>
+<li>Os timestamps dos nomes mostram que, em todas as atividades de s19, o <strong>1º TXT foi gravado em 28/08/2024</strong> e os demais em <strong>04/09/2024</strong> (horário UTC).</li>
+<li>Assim, as gravações de ordem 1 e 2 de s19 vêm de sessões de coleta diferentes, com uma semana de intervalo.</li>
+<li>Em s21 e s22, as duas gravações selecionadas são da mesma sessão (11/09/2024), com poucos minutos de diferença.</li>
+<li>Conforme o enunciado, a seleção não foi alterada por causa disso.</li>
+</ul>
+<hr />
+<h2>3. Calcular e visualizar as amplitudes de CSI</h2>
+<h3>3.2 Cálculo das amplitudes dos 30 arquivos</h3>
+<p>O código (<code>secao3_amplitudes.py</code>, função <code>amplitudes</code> em <code>comum.py</code>) faz o seguinte para cada linha de cada TXT selecionado:</p>
+<ol>
+<li>separa a primeira coluna, que é temporal e não entra no cálculo;</li>
+<li>agrupa os 128 valores restantes em 64 pares (imaginária, real);</li>
+<li>calcula |H| = √(Re² + Im²).</li>
+</ol>
+<p>É a mesma convenção de <code>get_amps</code> em <code>Scripts/CSI.py</code>. Cada TXT gera uma matriz <em>registros × 64</em>. O código confere esse formato contra o <code>n_registros</code> da seleção. Por exemplo, s19-FA ordem 1 tem 990 registros e gera uma matriz 990 × 64.</p>
+<h3>3.3 Verificação de uma amplitude (<code>resultados/verificacao_amplitude.txt</code>)</h3>
+<table>
+<thead>
+<tr>
+<th>TXT</th>
+<th>Linha</th>
+<th>Par</th>
+<th>Imaginária</th>
+<th>Real</th>
+<th>Amplitude</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>csi_data_1724809062.txt</td>
+<td>1</td>
+<td>20</td>
+<td>−25</td>
+<td>14</td>
+<td>28,65</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Origem:</strong> s19, FA, <code>ordem_selecao = 1</code>.</li>
+<li><strong>Localização:</strong> a imaginária está na coluna 40 do TXT, a real na coluna 41, e a amplitude na coluna 20 da matriz.</li>
+<li><strong>Conferência:</strong> √(14² + (−25)²) = √821 = 28,65.</li>
+</ul>
+<h3>3.4–3.5 Painéis das 15 gravações de ordem_selecao = 1</h3>
+<p>São cinco painéis, um por atividade (Figuras 3.1 a 3.5, <code>resultados/figuras/secao3_painel_&lt;n&gt;_&lt;atividade&gt;.png</code>). Em cada um:</p>
+<ul>
+<li>na linha superior, as <strong>3 séries temporais</strong> da amplitude do par 20, uma por participante;</li>
+<li>na linha inferior, os <strong>3 mapas de calor</strong> dos 64 pares.</li>
+</ul>
+<p>Ao todo são 30 gráficos: 15 séries e 15 mapas. Nos dois tipos, o eixo horizontal é o índice do registro, começando em 1. Os títulos e legendas identificam o participante, a atividade e o TXT.</p>
+<p><strong>Escalas comuns:</strong></p>
+<ul>
+<li><strong>Séries temporais:</strong> o eixo vertical vai de 0 a 45 nas 15 séries.</li>
+<li><strong>Mapas de calor:</strong> a escala de cores vai de 0 a 39 nos 15 mapas. Esse limite é o percentil 99,9 de todas as amplitudes, sem o par 1.</li>
+<li><strong>Saturação:</strong> o par 1 vale cerca de 115 e é quase constante. Se ele entrasse na escala, os demais pares ficariam com cor praticamente uniforme. Por isso, valores acima de 39 aparecem saturados, o que é indicado pela seta na barra de cores.</li>
+</ul>
+<p><img alt="Figura 3.1 - FA" src="../equipe_14_secoes_1a5/resultados/figuras/secao3_painel_1_FA.png" /></p>
+<p class="legenda"><em>Figura 3.1 — Atividade FA (queda), gravações de ordem_selecao = 1 de s19, s21 e s22: séries do par 20 (acima) e mapas de calor dos 64 pares (abaixo).</em></p>
+<p><img alt="Figura 3.2 - GU" src="../equipe_14_secoes_1a5/resultados/figuras/secao3_painel_2_GU.png" /></p>
+<p class="legenda"><em>Figura 3.2 — Atividade GU (levantar-se), gravações de ordem_selecao = 1 de s19, s21 e s22: séries do par 20 (acima) e mapas de calor dos 64 pares (abaixo).</em></p>
+<p><img alt="Figura 3.3 - LD" src="../equipe_14_secoes_1a5/resultados/figuras/secao3_painel_3_LD.png" /></p>
+<p class="legenda"><em>Figura 3.3 — Atividade LD (deitar-se), gravações de ordem_selecao = 1 de s19, s21 e s22: séries do par 20 (acima) e mapas de calor dos 64 pares (abaixo).</em></p>
+<p><img alt="Figura 3.4 - SD" src="../equipe_14_secoes_1a5/resultados/figuras/secao3_painel_4_SD.png" /></p>
+<p class="legenda"><em>Figura 3.4 — Atividade SD (sentar-se), gravações de ordem_selecao = 1 de s19, s21 e s22: séries do par 20 (acima) e mapas de calor dos 64 pares (abaixo).</em></p>
+<p><img alt="Figura 3.5 - WA" src="../equipe_14_secoes_1a5/resultados/figuras/secao3_painel_5_WA.png" /></p>
+<p class="legenda"><em>Figura 3.5 — Atividade WA (caminhar), gravações de ordem_selecao = 1 de s19, s21 e s22: séries do par 20 (acima) e mapas de calor dos 64 pares (abaixo).</em></p>
+<h3>Comentários comparativos</h3>
+<p><strong>1. Mesma atividade, pessoas diferentes</strong></p>
+<ul>
+<li><strong>Padrão comum:</strong> nas cinco figuras, os três participantes têm a mesma estrutura nos mapas de calor:<ul>
+<li>faixa escura nos pares 28–38;</li>
+<li>par 1 saturado (amarelo);</li>
+<li>par 2 escuro;</li>
+<li>amplitudes moderadas nos pares 3–27 e 39–64.</li>
+</ul>
+</li>
+<li><strong>Diferenças de nível:</strong> o nível do par 20 muda bastante entre as pessoas.<ul>
+<li>Figura 3.1 (FA): as médias são 23,99 (s19), 18,88 (s21) e 16,59 (s22).</li>
+<li>A série de s19 é mais "espinhosa", com picos até 37 e quedas frequentes até 16,4.</li>
+<li>A de s21 oscila em torno de 19, sem eventos isolados.</li>
+<li>A de s22 fica em torno de 16,6, com quedas isoladas até cerca de 4–5 nos registros ≈60–100, ≈265, ≈545 e ≈875.</li>
+</ul>
+</li>
+<li><strong>s19 nas outras atividades:</strong> nas Figuras 3.2 a 3.5, s19 tem sempre o nível mais alto (médias de 26–28). No mapa de calor, isso aparece como pares 3–27 mais claros que os de s21 e s22.</li>
+<li><strong>Natureza das quedas de s19:</strong> as quedas recorrentes de s19 até 16,40 correspondem sempre ao mesmo valor bruto (Im = 13, Re = 10). O valor (13, 10) também aparece em s21 e s22, mas lá fica perto do nível médio e não se destaca. Isso indica um valor característico da medição, e não um movimento.</li>
+</ul>
+<p><strong>2. Mesma pessoa, atividades diferentes</strong></p>
+<ul>
+<li><strong>s21</strong> é o participante com mais diferença visual entre atividades:<ul>
+<li>FA (Fig. 3.1): estável em torno de 19.</li>
+<li>GU (Fig. 3.2): sobe aos poucos, com rajadas nos registros ≈400–450 e ≈720–800.</li>
+<li>LD (Fig. 3.3): estável em torno de 13, com uma pequena elevação em ≈200–300.</li>
+<li>SD (Fig. 3.4): perturbação forte nos registros ≈180–290, com mínimo de 2,24. Ela aparece em quase todos os pares do mapa: faixa vertical escura nos pares 3–27 e clara nos pares 39–50.</li>
+<li>WA (Fig. 3.5): flutuação contínua ao longo de toda a gravação.</li>
+</ul>
+</li>
+<li><strong>s22:</strong><ul>
+<li>LD (Fig. 3.3): mudança de patamar perto do registro 600, de ≈14 para ≈20, visível também no mapa.</li>
+<li>GU (Fig. 3.2): rajada nos registros ≈700–800, com pico de 34.</li>
+<li>FA, SD e WA: mais estacionárias.</li>
+</ul>
+</li>
+<li><strong>s19:</strong> as cinco atividades parecem muito semelhantes entre si (nível alto, picos e quedas recorrentes). Pela inspeção visual, é difícil distingui-las.</li>
+</ul>
+<p><strong>3. Variação durante a gravação</strong></p>
+<p>Os valores abaixo são o desvio padrão do par 20 em janelas de 100 registros (<code>resultados/estatisticas_secao3.txt</code>).</p>
+<table>
+<thead>
+<tr>
+<th>Gravação</th>
+<th>Trecho de maior variação</th>
+<th>Trecho de menor variação</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>s21-SD</td>
+<td>201–300 (dp 4,64)</td>
+<td>701–800 (dp 1,70)</td>
+</tr>
+<tr>
+<td>s21-GU</td>
+<td>401–500 (dp 3,04)</td>
+<td>101–200 (dp 1,16)</td>
+</tr>
+<tr>
+<td>s22-GU</td>
+<td>701–800 (dp 4,43)</td>
+<td>201–300 (dp 1,77)</td>
+</tr>
+<tr>
+<td>s22-FA</td>
+<td>1–100 (dp 2,83, devido às quedas isoladas)</td>
+<td>601–700 (dp 1,03)</td>
+</tr>
+<tr>
+<td>s22-LD</td>
+<td>601–700 (dp 3,09, transição de patamar)</td>
+<td>1–100 (dp 1,77)</td>
+</tr>
+</tbody>
+</table>
+<p>Nas gravações de s19, a variação é alta e parecida em todas as janelas (dp entre 2,7 e 5,4). Sem anotação, não identificamos o instante exato da queda. Os trechos citados são só os de maior variação de amplitude.</p>
+<p><strong>4. Comportamento dos pares</strong> (15 gravações juntas)</p>
+<ul>
+<li><strong>Par 1:</strong> média ≈115,3 e desvio padrão de 0,91. É praticamente constante e muito acima dos demais pares.</li>
+<li><strong>Par 2:</strong> média ≈4,0 e desvio padrão de 0,04. Também é constante.</li>
+<li><strong>Pares 30–38:</strong> média abaixo de 1, ou seja, próxima de zero.</li>
+<li><strong>Pares 28 e 29:</strong> médias de 5,6 e 2,3, uma transição para a faixa nula.</li>
+<li><strong>Coincidência com os autores:</strong> essas posições (pares 1 e 28–38) são as que os autores excluem como subportadoras nulas (<code>nulls = [0, 27, …, 37]</code> em <code>Scripts/imf_generator.py</code>, índices a partir de 0).</li>
+<li><strong>Pares 3–27 e 39–64:</strong> amplitudes úteis, de 17 a 21 em média.<ul>
+<li>Os pares das bordas da faixa nula variam mais: 25–27 e 39–41, com dp entre 6,1 e 7,9.</li>
+<li>Os pares das extremidades variam menos: 3–10 e 53–61, com dp entre 3,2 e 3,7.</li>
+</ul>
+</li>
+</ul>
+<hr />
+<h2>4. Calcular e comparar características das amplitudes</h2>
+<h3>4.1–4.3 Sinais utilizados e cálculo das características</h3>
+<p>Nesta seção, o script <code>secao4_caracteristicas.py</code> resume cada uma das 30 gravações selecionadas na seção 2 por meio de cinco características. Os cálculos usam as amplitudes do par 20 obtidas na seção 3. Cada gravação é tratada como uma série independente, com todos os seus registros na ordem original e sem normalização, suavização ou corte temporal. Assim, as características da gravação 1 de queda (FA) de s19, que tem 990 registros, são calculadas sobre esses 990 valores, e nenhuma série é concatenada com a de outro arquivo. Como os 30 TXT já tinham passado pela verificação de formato da seção 1 sem nenhum erro, não foi preciso substituir arquivos.</p>
+<p>Para uma série com N amplitudes, as cinco características são as seguintes.</p>
+<p>A <strong>média</strong> é a soma das amplitudes dividida por N. Ela indica o nível em torno do qual o sinal se manteve durante a gravação e permite comparar esse patamar entre pessoas, atividades e sessões.</p>
+<p>A <strong>mediana</strong> é o valor central das amplitudes ordenadas (ou a média dos dois valores centrais, quando N é par). Ela também descreve o nível típico do sinal, mas é menos afetada por picos e quedas isolados. Quando média e mediana se afastam, há indício de assimetria ou de valores extremos na série.</p>
+<p>O <strong>desvio padrão (DP)</strong> é a raiz da média dos quadrados das diferenças entre cada amplitude e a média, com divisor N (<code>np.std(..., ddof=0)</code>). Ele mede quanto as amplitudes se espalham em torno da média ao longo de toda a gravação, ou seja, a dispersão global do sinal.</p>
+<p>A <strong>amplitude pico a pico (PP)</strong> é a diferença entre a maior e a menor amplitude da série (<code>np.ptp</code>). Para [2, 5, 3, 8], por exemplo, ela vale 8 − 2 = 6. Ela mostra a extensão total dos valores observados, mas, por depender apenas dos dois extremos, é sensível a eventos isolados.</p>
+<p>A <strong>média das diferenças absolutas entre registros consecutivos (MDA)</strong> é a soma de |x<sub>i+1</sub> − x<sub>i</sub>| dividida por N − 1. Para [2, 5, 3, 8], ela vale (3 + 2 + 5)/3 ≈ 3,33. Ela indica quanto a amplitude muda, em média, de um registro para o seguinte, e ajuda a distinguir sinais "agitados" de sinais que variam devagar. Trata-se de uma variação por registro, e não por segundo.</p>
+<p>Antes de processar as gravações, o script confere as fórmulas com os exemplos do enunciado (PP = 6 e MDA ≈ 3,33 para [2, 5, 3, 8]).</p>
+<h3>4.4 Resultados (<code>resultados/caracteristicas_reais.csv</code>)</h3>
+<p>O arquivo <code>caracteristicas_reais.csv</code> tem 30 linhas de dados, uma para cada gravação (3 participantes × 5 atividades × 2 gravações), além do cabeçalho. As colunas são <code>participante</code>, <code>atividade</code>, <code>caminho_txt</code>, <code>n_registros</code>, <code>media</code>, <code>mediana</code>, <code>desvio_padrao</code>, <code>pico_a_pico</code> e <code>media_diferencas_absolutas</code>. A tabela abaixo reproduz, como exemplo, a primeira linha, e a tabela completa, com o TXT correspondente a cada linha, está no <strong>Anexo A</strong>.</p>
+<table>
+<thead>
+<tr>
+<th>participante</th>
+<th>atividade</th>
+<th>caminho_txt</th>
+<th>n_registros</th>
+<th>media</th>
+<th>desvio_padrao</th>
+<th>pico_a_pico</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>s19</td>
+<td>FA</td>
+<td>Datasets/Activity/FA/s19/csi_data_1724809062.txt</td>
+<td>990</td>
+<td>23,9887</td>
+<td>3,8511</td>
+<td>21,4437</td>
+</tr>
+</tbody>
+</table>
+<p>Essa linha resume apenas a série de amplitudes do par 20 de uma única gravação de queda de s19 e, portanto, não representa os demais pares de CSI nem as outras gravações de s19.</p>
+<h3>4.5 Gráficos comparativos</h3>
+<p>As Figuras 4.1 a 4.5 (<code>resultados/figuras/caracteristica_&lt;nome&gt;.png</code>) apresentam uma característica cada. No eixo horizontal estão as cinco atividades (FA, GU, LD, SD e WA), cada uma indicada uma única vez, e no eixo vertical está o valor da característica, em unidades relativas (u.r.). Cada ponto corresponde a uma gravação, de modo que cada atividade reúne seis pontos e cada gráfico, 30. A cor identifica o participante (s19 em azul, s21 em vermelho e s22 em verde) e é a mesma nos cinco gráficos, enquanto o símbolo distingue a primeira gravação selecionada (círculo) da segunda (losango). Dentro de cada atividade, os pontos foram levemente deslocados na horizontal para não se sobreporem.</p>
+<p><img alt="Figura 4.1" src="../equipe_14_secoes_1a5/resultados/figuras/caracteristica_media.png" /></p>
+<p class="legenda"><em>Figura 4.1 — Média das amplitudes do par 20 nas 30 gravações.</em></p>
+<p><img alt="Figura 4.2" src="../equipe_14_secoes_1a5/resultados/figuras/caracteristica_desvio_padrao.png" /></p>
+<p class="legenda"><em>Figura 4.2 — Desvio padrão (divisor N) das amplitudes do par 20.</em></p>
+<p><img alt="Figura 4.3" src="../equipe_14_secoes_1a5/resultados/figuras/caracteristica_pico_a_pico.png" /></p>
+<p class="legenda"><em>Figura 4.3 — Amplitude pico a pico das amplitudes do par 20.</em></p>
+<p><img alt="Figura 4.4" src="../equipe_14_secoes_1a5/resultados/figuras/caracteristica_mediana.png" /></p>
+<p class="legenda"><em>Figura 4.4 — Mediana das amplitudes do par 20.</em></p>
+<p><img alt="Figura 4.5" src="../equipe_14_secoes_1a5/resultados/figuras/caracteristica_media_diferencas_absolutas.png" /></p>
+<p class="legenda"><em>Figura 4.5 — Média das diferenças absolutas entre registros consecutivos do par 20.</em></p>
+<h3>4.6 Interpretação dos resultados</h3>
+<p><strong>1. Duas gravações da mesma pessoa e atividade apresentam características semelhantes ou diferenças acentuadas?</strong></p>
+<p>A resposta depende do participante. Para s21 e s22, as duas gravações de uma mesma atividade costumam ter nível e MDA parecidos, enquanto o DP e a PP variam um pouco mais. Na queda (FA) de s21, por exemplo, as duas gravações ficaram próximas na média (18,88 e 18,66), no DP (1,96 e 2,03) e na MDA (2,09 e 2,08), como se vê nas Figuras 4.1, 4.2 e 4.5. Em WA de s22, as médias foram 14,76 e 14,72 e as MDA, 1,77 e 1,76. Já em SD de s21, apesar de médias próximas, o DP passou de 3,25 para 4,73. A principal exceção nesses dois participantes é LD de s22, cuja média subiu de 16,49 na primeira gravação para 20,23 na segunda, o que é coerente com a mudança de patamar perto do registro 600 observada na Figura 3.3.</p>
+<p>Em s19, por outro lado, as duas gravações diferem de forma acentuada em quatro das cinco atividades. A média da segunda gravação foi muito menor que a da primeira em GU (27,52 contra 13,64), LD (28,00 contra 14,64), SD (27,82 contra 20,48) e WA (26,25 contra 10,16). Em LD, a mediana caiu de 27,01 para 13,00 e o DP subiu de 4,41 para 8,45 (Figuras 4.1, 4.2 e 4.4). Apenas a queda manteve médias próximas (23,99 e 22,11). Uma explicação provável está nas datas: como registrado na seção 2, a primeira gravação de s19 é de 28/08/2024 e a segunda, de 04/09/2024, enquanto as duas gravações de s21 e de s22 vêm da mesma sessão. Mudanças entre sessões, como a posição das antenas, o ambiente ou a própria pessoa, parecem afetar o nível do par 20 mais do que a repetição da atividade.</p>
+<p><strong>2. Pessoas diferentes realizando a mesma atividade apresentam valores semelhantes ou diferentes?</strong></p>
+<p>Os valores diferem entre participantes, sobretudo no nível do sinal. Na primeira gravação de GU, as médias de s19, s21 e s22 foram 27,52, 15,12 e 20,88, e os DP, 4,15, 2,44 e 2,56 (Figuras 4.1 e 4.2). Mesmo quando a dispersão é parecida, o nível pode mudar: s21 e s22 tiveram DP próximos nessa atividade (2,44 e 2,56), assim como PP próximas (23,56 e 21,85), mas suas médias ficaram 5,76 u.r. distantes. s19 se destaca dos demais: em sua primeira gravação, teve a maior média nas cinco atividades e também a maior MDA, entre 3,55 e 4,37, contra 1,52 a 2,94 nas primeiras gravações de s21 e s22 (Figura 4.5). Ou seja, o sinal de s19 muda mais de um registro para o seguinte, o que concorda com o aspecto "espinhoso" das suas séries nos painéis da seção 3.</p>
+<p><strong>3. Uma mesma pessoa realizando atividades diferentes: quais características apresentam maior diferença?</strong></p>
+<p>Como as características têm escalas diferentes, a comparação considerou tanto a diferença absoluta quanto a relativa entre a atividade de menor e a de maior valor, usando a média das duas gravações de cada atividade. Em valores absolutos, a média e a PP foram as que mais se afastaram. Para s21, a média foi de 13,28 em LD a 18,77 em FA, e a PP, de 11,99 em FA a 28,23 em SD, uma diferença de mais de 16 u.r. (Figuras 4.1 e 4.3). Para s22, a média foi de 13,51 em SD a 20,48 em GU, e a PP, de 15,36 em SD a 20,89 em GU.</p>
+<p>Em termos relativos, porém, a característica que mais mudou entre atividades foi o DP, que praticamente dobrou da atividade mais estável para a mais dispersa nos três participantes: de 1,93 (LD) a 3,99 (SD) em s21, de 1,52 (FA) a 3,17 (LD) em s22 e de 3,11 (FA) a 6,43 (LD) em s19 (Figura 4.2). Em s21, a PP também mais que dobrou de FA para SD. A MDA foi a característica que menos variou em valor absoluto, com diferença inferior a 1,1 u.r. em todos os participantes (Figura 4.5). No caso de s19, a diferença entre as duas sessões é maior que a diferença entre atividades, o que torna difícil atribuir essas variações à atividade em si.</p>
+<p><strong>4. As atividades apresentam valores sobrepostos? Isso dificulta distingui-las?</strong></p>
+<p>Sim. Nas cinco características, os valores de atividades diferentes se sobrepõem (Figuras 4.1 a 4.5). A média de FA variou de 16,59 a 23,99, intervalo inteiramente contido na faixa de WA (10,16 a 26,25). GU e LD se sobrepuseram no DP entre 2,44 e 5,57 u.r., e a MDA de todas as atividades ficou entre 1,31 e 4,37, com faixas quase coincidentes. Portanto, nestas 30 gravações, um limiar aplicado a uma única característica não separaria as atividades. Além disso, como mostrado nas respostas 1 e 2, a diferença entre pessoas e entre sessões é da mesma ordem ou maior que a diferença entre atividades, o que reforça essa dificuldade.</p>
+<p>Vale notar ainda que a MDA e o DP medem aspectos distintos do sinal. Em LD de s19, a segunda gravação teve DP maior que a primeira (8,45 contra 4,41), mas MDA menor (2,54 contra 4,37): o sinal percorreu uma faixa ampla ao longo da gravação, mas mudou pouco de um registro para o seguinte.</p>
+<p>Essas conclusões se limitam às 30 gravações analisadas. Além disso, a separação visual dos pontos nos gráficos não demonstra, por si só, que um classificador reconheceria corretamente as atividades.</p>
+<hr />
+<h2>5. Gerar e analisar sinais sintéticos por EEMD</h2>
+<h3>5.1–5.2 Conceitos e código de referência</h3>
+<p>O objetivo desta seção é gerar, para cada participante e atividade, um sinal sintético a partir de duas gravações reais e compará-lo com elas. A técnica usada pelos autores do artigo para isso é a EEMD, uma variante da EMD, e por isso convém apresentar brevemente os conceitos envolvidos.</p>
+<p>A <strong>EMD</strong> (<em>Empirical Mode Decomposition</em>) decompõe uma série de forma adaptativa, sem recorrer a bases fixas como senos e cossenos. A partir dos máximos e mínimos locais do sinal, ela interpola uma envoltória superior e outra inferior e subtrai a média dessas envoltórias, repetindo o processo até isolar uma componente oscilatória. Cada componente extraída dessa forma é uma <strong>IMF</strong> (<em>Intrinsic Mode Function</em>): uma oscilação em torno de zero em que o número de extremos e o de cruzamentos por zero diferem no máximo em um. A IMF1 reúne as oscilações mais rápidas, e as IMFs de ordem maior representam oscilações cada vez mais lentas. O que sobra depois de retiradas todas as IMFs é o <strong>resíduo</strong>, que corresponde à tendência ou ao nível de fundo da série, de variação lenta. Assim, a série original é exatamente a soma das IMFs com o resíduo. A <strong>EEMD</strong> (<em>Ensemble EMD</em>) repete a EMD sobre várias cópias do sinal, cada uma com um ruído branco diferente adicionado, e faz a média, ponto a ponto, das componentes de mesma ordem. O ruído ajuda a separar melhor as escalas de oscilação e reduz a chamada "mistura de modos", em que uma mesma IMF da EMD acaba reunindo oscilações de escalas muito diferentes.</p>
+<p>A dupla s19_FA (Figuras 5.1 e 5.2) ilustra esses conceitos. Na gravação A, a IMF1 concentra as variações de um registro para o seguinte, com picos de até cerca de 8 u.r. Já as IMF2 a IMF4 descrevem oscilações que duram dezenas de registros, enquanto as IMF5 a IMF7 são ondas lentas, de centenas de registros, com menos de 2 u.r. de amplitude. O resíduo de A permanece entre 23,6 e 24,8 u.r. e representa o nível de fundo da série.</p>
+<p>O código da equipe, <code>secao5_eemd.py</code>, adapta três scripts dos autores localizados na pasta <code>Scripts</code>. A tabela abaixo resume o que foi mantido e o que foi alterado em cada um, e a mesma descrição está no início do próprio script.</p>
+<table>
+<thead>
+<tr>
+<th>Script dos autores</th>
+<th>Mantido</th>
+<th>Adaptado pela equipe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>imf_generator.py</code> (decomposição)</td>
+<td>EEMD do PyEMD com 100 ensaios, <code>noise_seed(5)</code> e no máximo 7 IMFs.</td>
+<td>Apenas o par 20, enquanto os autores processam várias subportadoras. Comprimento N da dupla no lugar dos 850 registros fixos. Nenhum arquivo <code>.npy</code> intermediário salvo. Uso de <code>separate_trends=True</code> e de <code>get_imfs_and_residue()</code> para obter as IMFs e o resíduo separadamente.</td>
+</tr>
+<tr>
+<td><code>imf_sample_builder.py</code> (seleção)</td>
+<td>Alternância de origens por índice: IMF1 de A, IMF2 de B, IMF3 de A, e assim por diante.</td>
+<td>Apenas os índices de IMF presentes em A e em B são usados, e o resíduo fica fora da alternância (os autores o tratam como a última "IMF").</td>
+</tr>
+<tr>
+<td><code>dataset_constructor.py</code> (soma)</td>
+<td>Soma das componentes selecionadas, como no trecho <em>SYNTHETIC DATASET GENERATION</em>.</td>
+<td>Acrescenta-se a média dos resíduos de A e B, e a divisão em treino e teste não é executada.</td>
+</tr>
+</tbody>
+</table>
+<h3>5.3 Duplas de gravações</h3>
+<p>Os 30 TXT selecionados formam 15 duplas, uma para cada combinação de participante e atividade, identificadas no formato <code>participante_atividade</code> (por exemplo, <code>s19_FA</code>). Em cada dupla, a gravação <strong>A</strong> é a de <code>ordem_selecao = 1</code> e a gravação <strong>B</strong> é a de <code>ordem_selecao = 2</code>, de modo que nenhuma dupla mistura participantes ou atividades. Como as duas séries raramente têm o mesmo tamanho, foram mantidos os <strong>primeiros N valores</strong> de cada uma, sendo N o comprimento da mais curta. Esse corte é feito em cópias das séries na memória, sem alterar os TXT originais. Vale lembrar que o ajuste iguala os comprimentos, mas não alinha os instantes em que os movimentos acontecem em A e em B.</p>
+<p class="legenda"><em>Tabela 5.1 — Duplas: TXT de origem, quantidades originais, N utilizado e valores removidos (<code>resultados/duplas_eemd.csv</code>).</em></p>
+<table>
+<thead>
+<tr>
+<th>Dupla</th>
+<th>TXT A</th>
+<th>TXT B</th>
+<th>Originais A</th>
+<th>Originais B</th>
+<th>N</th>
+<th>Removidos A</th>
+<th>Removidos B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>s19_FA</td>
+<td>csi_data_1724809062.txt</td>
+<td>csi_data_1725413912.txt</td>
+<td>990</td>
+<td>993</td>
+<td>990</td>
+<td>0</td>
+<td>3</td>
+</tr>
+<tr>
+<td>s19_GU</td>
+<td>csi_data_1724809846.txt</td>
+<td>csi_data_1725414992.txt</td>
+<td>985</td>
+<td>983</td>
+<td>983</td>
+<td>2</td>
+<td>0</td>
+</tr>
+<tr>
+<td>s19_LD</td>
+<td>csi_data_1724809773.txt</td>
+<td>csi_data_1725414942.txt</td>
+<td>990</td>
+<td>982</td>
+<td>982</td>
+<td>8</td>
+<td>0</td>
+</tr>
+<tr>
+<td>s19_SD</td>
+<td>csi_data_1724809477.txt</td>
+<td>csi_data_1725413034.txt</td>
+<td>986</td>
+<td>996</td>
+<td>986</td>
+<td>0</td>
+<td>10</td>
+</tr>
+<tr>
+<td>s19_WA</td>
+<td>csi_data_1724809318.txt</td>
+<td>csi_data_1725416650.txt</td>
+<td>987</td>
+<td>977</td>
+<td>977</td>
+<td>10</td>
+<td>0</td>
+</tr>
+<tr>
+<td>s21_FA</td>
+<td>csi_data_1726020381.txt</td>
+<td>csi_data_1726020451.txt</td>
+<td>991</td>
+<td>991</td>
+<td>991</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>s21_GU</td>
+<td>csi_data_1726021903.txt</td>
+<td>csi_data_1726022026.txt</td>
+<td>985</td>
+<td>989</td>
+<td>985</td>
+<td>0</td>
+<td>4</td>
+</tr>
+<tr>
+<td>s21_LD</td>
+<td>csi_data_1726021848.txt</td>
+<td>csi_data_1726021977.txt</td>
+<td>988</td>
+<td>986</td>
+<td>986</td>
+<td>2</td>
+<td>0</td>
+</tr>
+<tr>
+<td>s21_SD</td>
+<td>csi_data_1726019371.txt</td>
+<td>csi_data_1726019436.txt</td>
+<td>942</td>
+<td>967</td>
+<td>942</td>
+<td>0</td>
+<td>25</td>
+</tr>
+<tr>
+<td>s21_WA</td>
+<td>csi_data_1726018420.txt</td>
+<td>csi_data_1726018540.txt</td>
+<td>983</td>
+<td>980</td>
+<td>980</td>
+<td>3</td>
+<td>0</td>
+</tr>
+<tr>
+<td>s22_FA</td>
+<td>csi_data_1726027482.txt</td>
+<td>csi_data_1726027536.txt</td>
+<td>969</td>
+<td>978</td>
+<td>969</td>
+<td>0</td>
+<td>9</td>
+</tr>
+<tr>
+<td>s22_GU</td>
+<td>csi_data_1726028622.txt</td>
+<td>csi_data_1726028744.txt</td>
+<td>990</td>
+<td>994</td>
+<td>990</td>
+<td>0</td>
+<td>4</td>
+</tr>
+<tr>
+<td>s22_LD</td>
+<td>csi_data_1726028574.txt</td>
+<td>csi_data_1726028694.txt</td>
+<td>998</td>
+<td>996</td>
+<td>996</td>
+<td>2</td>
+<td>0</td>
+</tr>
+<tr>
+<td>s22_SD</td>
+<td>csi_data_1726026566.txt</td>
+<td>csi_data_1726026625.txt</td>
+<td>985</td>
+<td>988</td>
+<td>985</td>
+<td>0</td>
+<td>3</td>
+</tr>
+<tr>
+<td>s22_WA</td>
+<td>csi_data_1726025695.txt</td>
+<td>csi_data_1726025760.txt</td>
+<td>989</td>
+<td>987</td>
+<td>987</td>
+<td>2</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<h3>5.4 Decomposição e geração dos sinais sintéticos</h3>
+<p>Para cada dupla, o código aplica a EEMD separadamente às séries A e B, já com N valores, seleciona IMFs alternadas das duas origens e soma essas IMFs com a média dos resíduos, obtendo um sinal sintético de N valores. Ao final, os 15 vetores são salvos em <code>resultados/sinais_sinteticos.npz</code>, cada um sob a chave da sua dupla.</p>
+<p><strong>Biblioteca e configuração.</strong> A decomposição usa a biblioteca EMD-signal, versão 1.6.4 (importada como PyEMD), por meio da classe <code>EEMD</code> com <code>trials=100</code>, <code>noise_width=0.05</code> (ruído gaussiano com desvio de 5% da amplitude pico a pico da série), <code>max_imf=7</code>, <code>separate_trends=True</code> e execução serial. A semente aleatória é 5 (<code>noise_seed(5)</code>), a mesma de <code>imf_generator.py</code>, e é reiniciada antes de cada série. Com isso, a execução é reproduzível: duas execuções completas geraram resultados idênticos.</p>
+<p><strong>Como a biblioteca entrega IMFs e resíduo.</strong> Com <code>separate_trends=True</code>, o método <code>get_imfs_and_residue()</code> devolve uma matriz com as IMFs e, na última linha, a tendência média, além de um erro de fechamento. O código separa as IMFs e define o resíduo como a soma da tendência com esse erro de fechamento, o que equivale exatamente à série menos a soma das IMFs. Em s19_FA, o erro de fechamento tem desvio padrão de cerca de 0,1 u.r., ou 0,5% da amplitude pico a pico da série. Ele corresponde ao ruído que os 100 ensaios não conseguiram cancelar totalmente e aparece como a oscilação fina visível no resíduo das Figuras 5.1 e 5.2.</p>
+<p><strong>IMFs escolhidas e tratamento dos resíduos.</strong> Todas as 30 decomposições produziram 7 IMFs, de modo que as 15 duplas usaram a mesma combinação:</p>
+<blockquote>
+<p>sintético = IMF1 A + IMF2 B + IMF3 A + IMF4 B + IMF5 A + IMF6 B + IMF7 A + (resíduo A + resíduo B) / 2</p>
+</blockquote>
+<p>A média dos resíduos foi incluída porque é o resíduo que carrega o nível de fundo da série (cerca de 24 u.r. em s19_FA), enquanto as IMFs oscilam em torno de zero. Sem ele, o sinal sintético ficaria centrado em zero e teria valores negativos, que não fazem sentido como amplitude. Usar a média dos dois resíduos evita favorecer uma das origens. Para o caso de A e B terem quantidades diferentes de IMFs, a equipe adotou a regra sugerida no enunciado: usar apenas os índices presentes nas duas decomposições, mantendo a mesma alternância, sem completar os modos ausentes, e somar a média dos resíduos. Essa regra está implementada, mas não chegou a ser necessária, já que todas as séries resultaram em 7 IMFs.</p>
+<p><strong>Exemplo (s19_FA).</strong> As séries A (<code>csi_data_1724809062.txt</code>, com 990 valores) e B (<code>csi_data_1725413912.txt</code>, com 993 valores, dos quais os 3 últimos foram descartados) foram decompostas separadamente por EEMD, ambas com N = 990. O sinal sintético foi formado pelas IMF1, IMF3, IMF5 e IMF7 de A, pelas IMF2, IMF4 e IMF6 de B e pela média dos resíduos de A e B. O resultado tem 990 valores e está armazenado na chave <code>s19_FA</code> de <code>sinais_sinteticos.npz</code>.</p>
+<h3>5.5 Visualização</h3>
+<p><strong>Exemplo completo de decomposição (s19_FA).</strong> As Figuras 5.1 e 5.2 mostram, para as gravações A e B, a série real do par 20 após o ajuste de comprimento, as 7 IMFs e o resíduo. O título de cada figura identifica a dupla (participante s19, atividade FA) e o TXT de origem.</p>
+<p><img alt="Figura 5.1" src="../equipe_14_secoes_1a5/resultados/figuras/decomposicao_s19_FA_A.png" /></p>
+<p class="legenda"><em>Figura 5.1 — Decomposição EEMD da série real A de s19_FA (participante s19, atividade FA, <code>csi_data_1724809062.txt</code>, N = 990): série, IMF1 a IMF7 e resíduo.</em></p>
+<p><img alt="Figura 5.2" src="../equipe_14_secoes_1a5/resultados/figuras/decomposicao_s19_FA_B.png" /></p>
+<p class="legenda"><em>Figura 5.2 — Decomposição EEMD da série real B de s19_FA (participante s19, atividade FA, <code>csi_data_1725413912.txt</code>, N = 990): série, IMF1 a IMF7 e resíduo.</em></p>
+<p>Comparando as duas decomposições, as diferenças entre A e B aparecem em todas as escalas. Na série A, os picos são frequentes ao longo de toda a gravação, e a IMF1 é densa do início ao fim, com um trecho mais calmo apenas entre os registros 480 e 600. Na série B, o nível de base fica em torno de 22 u.r. e os picos são mais esparsos, de modo que a IMF1 aparece como rajadas separadas por intervalos tranquilos (por exemplo, perto dos registros 220 e 580). As IMFs de B também têm amplitude menor: a IMF2 de A chega a cerca de ±5 u.r., enquanto a de B fica em geral abaixo de ±3 u.r. Os modos intermediários localizam eventos específicos: a queda de A perto do registro 394 (mínimo de 15,56 u.r.), seguida do pico de 37,00 u.r. no registro 411, aparece como a maior oscilação da IMF4 e da IMF5 de A, enquanto em B a maior oscilação da IMF4 ocorre entre os registros 220 e 280. Os resíduos também seguem trajetórias diferentes: o de A desce de cerca de 24,5 para 23,9 u.r. por volta do registro 530 e depois volta a subir, e o de B cresce lentamente de cerca de 22,0 para 22,6 u.r. Esse contraste ajuda a entender o sinal sintético da Figura 5.3: como a IMF4 vem de B e apenas a IMF5 vem de A, o evento de A perto do registro 394 chega ao sintético só em parte.</p>
+<p><strong>Comparação entre sinais reais e sintéticos (15 duplas).</strong> As Figuras 5.3 a 5.17 (<code>resultados/figuras/comparacao_&lt;dupla&gt;.png</code>) trazem, cada uma, três gráficos alinhados verticalmente: Real A, Real B e Sintético, todos com N valores. O eixo horizontal é o índice do registro e o vertical é a amplitude em u.r., com os mesmos limites nos dois eixos para os três gráficos de cada figura, o que permite compará-los diretamente. Os nomes dos dois TXT de origem aparecem nos títulos dos gráficos e nas legendas das figuras. Após cada figura, um comentário descreve o que se observa nas três séries. Para isso, foram calculadas a média e o desvio padrão em blocos de 200 registros e a posição dos valores mínimo e máximo de cada série.</p>
+<p><img alt="Figura 5.3" src="../equipe_14_secoes_1a5/resultados/figuras/comparacao_s19_FA.png" /></p>
+<p class="legenda"><em>Figura 5.3 — s19_FA: Real A (<code>csi_data_1724809062.txt</code>), Real B (<code>csi_data_1725413912.txt</code>) e Sintético s19_FA, cada um com N = 990 valores do par 20.</em></p>
+<p>Na Figura 5.3, o sintético tem a textura densa da série A, com oscilações rápidas em toda a extensão, o que é esperado, já que a IMF1 vem de A. Os picos, porém, ficaram mais baixos: o máximo do sintético foi 33,81 u.r., contra 37,00 em A e 35,61 em B. Em blocos de 200 registros, a média do sintético variou de 22,7 a 23,3 u.r., sempre entre a de A (23,6 a 24,3) e a de B (21,6 a 22,4). A queda de A perto do registro 394 quase não aparece no sintético, como antecipado na análise das Figuras 5.1 e 5.2. Por outro lado, o mínimo do sintético (14,93 u.r., no registro 154) não corresponde a nenhuma queda visível em A ou em B e ficou abaixo do mínimo das duas séries, caso discutido na seção 5.7.</p>
+<p><img alt="Figura 5.4" src="../equipe_14_secoes_1a5/resultados/figuras/comparacao_s19_GU.png" /></p>
+<p class="legenda"><em>Figura 5.4 — s19_GU: Real A (<code>csi_data_1724809846.txt</code>), Real B (<code>csi_data_1725414992.txt</code>) e Sintético s19_GU, cada um com N = 983 valores do par 20.</em></p>
+<p>Na Figura 5.4, a série A permanece em torno de 27 u.r. durante toda a gravação, enquanto a série B fica perto de 17 u.r. até o registro 500, cai para cerca de 10 u.r. nos registros 601 a 800 e apresenta duas elevações rápidas perto dos registros 710 e 760 (máximo de 35,78 u.r.). O sintético acompanha essa trajetória de B, mas com metade do contraste: sua média em blocos de 200 registros cai gradualmente de 22,8 para 18,0 u.r. As elevações de B entre os registros 700 e 780 também aparecem no sintético (máximo de 35,41 u.r., no registro 726), porque são eventos lentos, captados por IMFs de ordem alta. Já o valor nulo de B no registro 587 não foi transferido: o mínimo do sintético foi 8,13 u.r., no registro 925.</p>
+<p><img alt="Figura 5.5" src="../equipe_14_secoes_1a5/resultados/figuras/comparacao_s19_LD.png" /></p>
+<p class="legenda"><em>Figura 5.5 — s19_LD: Real A (<code>csi_data_1724809773.txt</code>), Real B (<code>csi_data_1725414942.txt</code>) e Sintético s19_LD, cada um com N = 982 valores do par 20.</em></p>
+<p>A Figura 5.5 mostra o caso em que o sintético mais se parece com B. A série A é estável, em torno de 28 u.r., enquanto B tem uma queda brusca no registro 524 (mínimo de 1,00 u.r.) e permanece perto de 7 u.r. até o fim. O sintético reproduz esse degrau na mesma posição: seu mínimo (5,61 u.r.) ocorre exatamente no registro 524, e sua média passa de 26,7 u.r. nos primeiros 200 registros para cerca de 17 u.r. após o registro 600. Por combinar os picos de A (máximo de 40,79 u.r., no registro 134) com os valores baixos do final de B, o sintético teve amplitude pico a pico de 35,17 u.r., maior que a das duas séries reais.</p>
+<p><img alt="Figura 5.6" src="../equipe_14_secoes_1a5/resultados/figuras/comparacao_s19_SD.png" /></p>
+<p class="legenda"><em>Figura 5.6 — s19_SD: Real A (<code>csi_data_1724809477.txt</code>), Real B (<code>csi_data_1725413034.txt</code>) e Sintético s19_SD, cada um com N = 986 valores do par 20.</em></p>
+<p>Na Figura 5.6, A se mantém em torno de 28 u.r. com picos de até 41,68 u.r., enquanto B oscila perto de 21,5 u.r. nos primeiros 400 registros e depois se estabiliza em torno de 20 u.r., com desvio padrão de apenas 1,3 a 1,5 u.r. por bloco. O sintético fica em torno de 24 u.r. do início ao fim (médias de 23,6 a 24,6 u.r. por bloco) e conserva a agitação de A: depois do registro 600, seu desvio padrão por bloco foi de 3,2 u.r., mais próximo do de A (4,0 a 4,1) do que do de B. Assim, o trecho calmo da segunda metade de B não aparece no sintético. A queda de B perto do registro 402 (8,94 u.r.) deixa apenas uma marca leve, com valores um pouco mais baixos nessa região.</p>
+<p><img alt="Figura 5.7" src="../equipe_14_secoes_1a5/resultados/figuras/comparacao_s19_WA.png" /></p>
+<p class="legenda"><em>Figura 5.7 — s19_WA: Real A (<code>csi_data_1724809318.txt</code>), Real B (<code>csi_data_1725416650.txt</code>) e Sintético s19_WA, cada um com N = 977 valores do par 20.</em></p>
+<p>Na Figura 5.7, as duas séries reais estão em níveis muito diferentes: A fica entre 24,7 e 27,1 u.r. por bloco, com uma elevação perto do registro 265, e B fica entre 9,3 e 11,0 u.r., com oscilações amplas que vão de 0 a 35,38 u.r. O sintético ocupa uma faixa intermediária, em torno de 18 u.r., que não corresponde a nenhuma das duas gravações. Ele incorpora parte da elevação de A (sua média sobe de 16,4 u.r. nos primeiros 200 registros para cerca de 18,4 u.r. depois) e as oscilações lentas de B, como as elevações entre os registros 640 e 700. O mínimo do sintético (5,74 u.r., no registro 676) fica nessa mesma região.</p>
+<p><img alt="Figura 5.8" src="../equipe_14_secoes_1a5/resultados/figuras/comparacao_s21_FA.png" /></p>
+<p class="legenda"><em>Figura 5.8 — s21_FA: Real A (<code>csi_data_1726020381.txt</code>), Real B (<code>csi_data_1726020451.txt</code>) e Sintético s21_FA, cada um com N = 991 valores do par 20.</em></p>
+<p>Na Figura 5.8, A e B são muito parecidas, ambas entre 18 e 20 u.r., e as duas apresentam um trecho mais baixo entre os registros 250 e 300 (mínimos de 14,76 u.r. no registro 250 em A e de 13,93 u.r. no registro 295 em B). O sintético repete esse trecho, com mínimo de 13,97 u.r. também no registro 295, e mantém médias por bloco entre 18,3 e 19,7 u.r., entre as das duas origens. A diferença mais visível está nos picos, que foram atenuados: o máximo do sintético foi 23,72 u.r., contra 26,25 em A e 26,42 em B, o que explica a amplitude pico a pico menor (9,74 u.r.). Visualmente, é difícil distinguir o sintético das séries reais nessa dupla.</p>
+<p><img alt="Figura 5.9" src="../equipe_14_secoes_1a5/resultados/figuras/comparacao_s21_GU.png" /></p>
+<p class="legenda"><em>Figura 5.9 — s21_GU: Real A (<code>csi_data_1726021903.txt</code>), Real B (<code>csi_data_1726022026.txt</code>) e Sintético s21_GU, cada um com N = 985 valores do par 20.</em></p>
+<p>Na Figura 5.9, A tem uma tendência de subida (média de 13,6 u.r. nos primeiros 200 registros e de 16,6 u.r. nos últimos), com elevações rápidas perto dos registros 430 e 460, enquanto B fica entre 13 e 15 u.r., cai para 12,4 u.r. entre os registros 601 e 800 e volta a subir perto do registro 900. O sintético acompanha a subida de A e, no último bloco, chega a 17,3 u.r., acima de A e de B, porque soma o nível alto de A ao aumento final de B. A queda isolada de A no registro 74 (3,61 u.r.) também aparece no sintético, no mesmo registro (6,07 u.r.), já que eventos rápidos como esse ficam na IMF1 de A. O trecho baixo de B entre os registros 700 e 800 aparece apenas atenuado.</p>
+<p><img alt="Figura 5.10" src="../equipe_14_secoes_1a5/resultados/figuras/comparacao_s21_LD.png" /></p>
+<p class="legenda"><em>Figura 5.10 — s21_LD: Real A (<code>csi_data_1726021848.txt</code>), Real B (<code>csi_data_1726021977.txt</code>) e Sintético s21_LD, cada um com N = 986 valores do par 20.</em></p>
+<p>Na Figura 5.10, as duas séries reais têm comportamento semelhante: ficam em torno de 13 u.r., sobem para 14,3 u.r. (A) e 15,0 u.r. (B) nos registros 201 a 400 e depois voltam a cerca de 12,7 u.r. O sintético segue esse mesmo desenho, com médias por bloco de 12,7 a 14,4 u.r., sempre entre as das origens. O pico isolado de B no registro 934 (23,41 u.r.) não aparece no sintético, cujo máximo foi 19,17 u.r., o que é coerente com a IMF1 ter vindo de A.</p>
+<p><img alt="Figura 5.11" src="../equipe_14_secoes_1a5/resultados/figuras/comparacao_s21_SD.png" /></p>
+<p class="legenda"><em>Figura 5.11 — s21_SD: Real A (<code>csi_data_1726019371.txt</code>), Real B (<code>csi_data_1726019436.txt</code>) e Sintético s21_SD, cada um com N = 942 valores do par 20.</em></p>
+<p>A Figura 5.11 mostra o efeito de somar eventos que ocorrem em momentos diferentes. Em A, as maiores variações estão no início, com quedas perto dos registros 211 (2,24 u.r.) e 275. Em B, elas aparecem depois: uma oscilação ampla entre os registros 400 e 560 (pico de 30,02 u.r. no registro 516) e um vale entre 600 e 710 (mínimo de 1,00 u.r. no registro 700), antes do retorno a cerca de 14 u.r. O sintético reúne os dois conjuntos de eventos: tem o início elevado de A (17,9 u.r. nos primeiros 200 registros), a oscilação de B entre 400 e 560 e o vale perto do registro 700, todos com cerca de metade da profundidade (mínimo de 4,95 u.r., no registro 428). Por isso, o sintético mostra mais "movimentos" do que qualquer uma das gravações reais, consequência direta da falta de alinhamento entre A e B discutida na seção 5.7.</p>
+<p><img alt="Figura 5.12" src="../equipe_14_secoes_1a5/resultados/figuras/comparacao_s21_WA.png" /></p>
+<p class="legenda"><em>Figura 5.12 — s21_WA: Real A (<code>csi_data_1726018420.txt</code>), Real B (<code>csi_data_1726018540.txt</code>) e Sintético s21_WA, cada um com N = 980 valores do par 20.</em></p>
+<p>Na Figura 5.12, A e B são estáveis em torno de 16 u.r., com picos frequentes, e o sintético fica no mesmo nível (médias por bloco de 15,4 a 16,5 u.r.). O pico de B no registro 257 (30,87 u.r.) aparece no sintético no mesmo registro e com valor quase igual (30,77 u.r.), enquanto o pico de A no registro 453 (31,78 u.r.) aparece bem menor. Fora esses eventos, o sintético é um pouco menos disperso que as origens: o desvio padrão por bloco ficou entre 2,7 e 3,3 u.r., contra 2,8 a 3,9 u.r. nas séries reais.</p>
+<p><img alt="Figura 5.13" src="../equipe_14_secoes_1a5/resultados/figuras/comparacao_s22_FA.png" /></p>
+<p class="legenda"><em>Figura 5.13 — s22_FA: Real A (<code>csi_data_1726027482.txt</code>), Real B (<code>csi_data_1726027536.txt</code>) e Sintético s22_FA, cada um com N = 969 valores do par 20.</em></p>
+<p>A Figura 5.13 ilustra bem a alternância das IMFs. A série A tem quedas bruscas e isoladas, chegando a cerca de 4 u.r., perto dos registros 50 a 100, 265, 545 e 875, enquanto B é estável, em torno de 16,5 u.r., com uma única queda no registro 289 (5,10 u.r.). O sintético reproduz as quedas de A nas mesmas posições, embora atenuadas (o mínimo foi 5,99 u.r., no registro 77, mesmo registro do mínimo de A), mas não a queda de B no registro 289. Isso ocorre porque eventos de um único registro ficam quase inteiramente na IMF1, que vem de A. Fora dessas quedas, o sintético tem o mesmo nível das duas origens (16,1 a 16,8 u.r. por bloco).</p>
+<p><img alt="Figura 5.14" src="../equipe_14_secoes_1a5/resultados/figuras/comparacao_s22_GU.png" /></p>
+<p class="legenda"><em>Figura 5.14 — s22_GU: Real A (<code>csi_data_1726028622.txt</code>), Real B (<code>csi_data_1726028744.txt</code>) e Sintético s22_GU, cada um com N = 990 valores do par 20.</em></p>
+<p>Na Figura 5.14, A fica em torno de 21 u.r. e tem um trecho perturbado entre os registros 700 e 780, com queda a 12,17 u.r. no registro 714 e picos de até 34,01 u.r. no registro 756. B fica em torno de 20 u.r. e se agita nos últimos 150 registros (12,08 u.r. no registro 855 e 32,02 u.r. no registro 933). O sintético reproduz o trecho perturbado de A na mesma posição, com mínimo de 14,46 u.r. no registro 714 e máximo de 30,02 u.r. no registro 756, mas mostra a agitação final de B só de forma discreta. Seu nível médio ficou entre 20,0 e 20,6 u.r. por bloco, entre os de A e B.</p>
+<p><img alt="Figura 5.15" src="../equipe_14_secoes_1a5/resultados/figuras/comparacao_s22_LD.png" /></p>
+<p class="legenda"><em>Figura 5.15 — s22_LD: Real A (<code>csi_data_1726028574.txt</code>), Real B (<code>csi_data_1726028694.txt</code>) e Sintético s22_LD, cada um com N = 996 valores do par 20.</em></p>
+<p>Na Figura 5.15, a série A muda de patamar perto do registro 600, passando de cerca de 14 u.r. para cerca de 20 u.r., enquanto B permanece entre 19 e 21 u.r. durante toda a gravação. O sintético acompanha o degrau de A: sua média por bloco vai de 16,5 a 17,3 u.r. antes do registro 600 para 20,3 a 20,7 u.r. depois. Antes do degrau, portanto, o sintético fica no meio do caminho entre A e B, mas, depois dele, quando as duas origens têm o mesmo nível, coincide com elas. É por isso que a média global do sintético (18,37 u.r.) ficou distante das duas origens na Tabela 5.2.</p>
+<p><img alt="Figura 5.16" src="../equipe_14_secoes_1a5/resultados/figuras/comparacao_s22_SD.png" /></p>
+<p class="legenda"><em>Figura 5.16 — s22_SD: Real A (<code>csi_data_1726026566.txt</code>), Real B (<code>csi_data_1726026625.txt</code>) e Sintético s22_SD, cada um com N = 985 valores do par 20.</em></p>
+<p>Na Figura 5.16, A fica em torno de 14 u.r. e tem um trecho mais agitado entre os registros 250 e 380 (pico de 22,02 u.r. no registro 280 e queda para cerca de 9 u.r. perto do registro 360). B fica em torno de 12 u.r. e tem uma sequência de picos entre os registros 450 e 600 (máximo de 25,55 u.r. no registro 462). O sintético mostra a agitação de A entre 250 e 380 e, perto do registro 356, atinge 7,53 u.r., abaixo do mínimo das duas séries reais: nesse ponto, as quedas de A e de B (8,60 u.r. no registro 352) coincidem e se somam. Os picos de B entre 450 e 600 aparecem apenas como uma elevação do nível (14,1 u.r. no bloco de 401 a 600), sem os valores altos da série original.</p>
+<p><img alt="Figura 5.17" src="../equipe_14_secoes_1a5/resultados/figuras/comparacao_s22_WA.png" /></p>
+<p class="legenda"><em>Figura 5.17 — s22_WA: Real A (<code>csi_data_1726025695.txt</code>), Real B (<code>csi_data_1726025760.txt</code>) e Sintético s22_WA, cada um com N = 987 valores do par 20.</em></p>
+<p>Na Figura 5.17, A e B são estáveis, em torno de 14,7 u.r., e o sintético fica no mesmo nível (14,4 a 15,2 u.r. por bloco), sendo visualmente muito parecido com as origens. A queda isolada de B no registro 909 (3,00 u.r.) aparece no sintético apenas como uma depressão pequena (10,25 u.r., no registro 908). Já o pico de B no registro 696 (22,36 u.r.) foi mantido quase igual (21,79 u.r., no registro 697). Com os extremos atenuados, a amplitude pico a pico do sintético (11,54 u.r.) foi a menor das três séries.</p>
+<p><strong>Síntese das Figuras 5.3 a 5.17.</strong> Alguns padrões se repetem nas 15 duplas. Eventos rápidos e isolados de A, como as quedas de s22_FA e de s21_GU, chegam ao sintético nas mesmas posições, enquanto os eventos rápidos de B tendem a desaparecer ou a ficar bem atenuados, como em s22_FA, s21_LD e s22_WA. Isso reflete a alternância usada, em que a IMF1, que carrega as variações de um registro para o seguinte, vem sempre de A. Mudanças lentas de nível, por outro lado, passam ao sintético a partir de qualquer uma das origens, em geral com cerca de metade da amplitude, como os degraus de B em s19_LD e de A em s22_LD. Quando A e B têm níveis muito diferentes, como em s19_GU, s19_LD, s19_SD e s19_WA, o sintético fica num nível intermediário. Como consequência dessa construção, o sintético se parece mais com A do que com B: a correlação de Pearson entre o sintético e A ficou entre 0,60 e 0,86, contra 0,27 a 0,76 com B, e foi maior com A em 14 das 15 duplas. A exceção é s19_LD, em que o degrau de B domina o sinal (correlação de 0,76 com B e 0,60 com A).</p>
+<h3>5.6 Características dos sinais comparados (<code>resultados/caracteristicas_emd.csv</code>)</h3>
+<p>As cinco características da seção 4 foram recalculadas para as três séries de cada dupla, sempre com os mesmos N valores. Para as séries reais, isso significa usar apenas os primeiros N valores, e não a série completa da seção 4, razão pela qual alguns valores reais diferem levemente dos do Anexo A. O resultado são 45 linhas: 30 referentes às séries reais ajustadas e 15 aos sinais sintéticos. O CSV tem as colunas <code>id_dupla</code>, <code>participante</code>, <code>atividade</code>, <code>tipo</code> (<code>real_A</code>, <code>real_B</code> ou <code>sintetico</code>), <code>arquivo_A</code>, <code>arquivo_B</code>, <code>n_registros</code> e as cinco características, com os caminhos de A e B repetidos nas três linhas de cada dupla. A tabela completa está no <strong>Anexo B</strong>.</p>
+<h3>5.7 Interpretação dos resultados</h3>
+<p><strong>1. Quais comportamentos das séries reais aparecem no sinal sintético?</strong></p>
+<p>Para responder a essa pergunta, foram calculados a média e o desvio padrão em blocos de 100 registros nas séries de algumas duplas. Em s19_FA, no trecho dos registros 501 a 600 (Figura 5.3), o sintético oscila em torno de um nível intermediário entre A e B: as médias locais foram 23,3 (A), 22,0 (B) e 22,6 u.r. (sintético), e os desvios, 3,2, 2,1 e 2,6 u.r. Em s19_GU (Figura 5.4), a média de B cai de 17,1 u.r. nos registros 401 a 500 para 5,5 u.r. nos registros 601 a 700, enquanto a de A sobe de 26,6 para 27,9 u.r. O sintético incorpora parte dessa queda de B, passando de 22,0 para 16,6 u.r., mas com menos contraste. Em s22_LD (Figura 5.15), a média de A sobe de 13,9 u.r. (registros 401 a 500) para 20,5 u.r. (registros 701 a 800), o que corresponde à mudança de patamar já observada na seção 3, enquanto a de B se mantém estável (de 21,8 para 21,0 u.r.). O sintético, por sua vez, acompanha a elevação de A, indo de 16,9 para 21,1 u.r. Por fim, em s21_WA, nos registros 201 a 300 (Figura 5.12), as três séries têm a mesma média local (16,7 u.r.), mas o sintético apresenta dispersão menor (3,1 u.r.) do que A (3,4) e B (3,9).</p>
+<p>De modo geral, o sintético herda o nível médio das duas origens, por causa da média dos resíduos, e as mudanças lentas de nível de uma delas, por meio das IMFs de ordem alta. Já os picos e quedas isolados das séries reais aparecem nele de forma atenuada.</p>
+<p><strong>2. Para cada dupla, quais características do sintético ficaram próximas ou diferentes das de A e B?</strong></p>
+<p>Como critério descritivo, uma característica do sintético foi considerada <strong>próxima</strong> de uma origem quando difere dela em no máximo 5%. Na Tabela 5.2, cada célula traz o valor sintético e indica de qual origem ele ficou próximo: <strong>A</strong>, <strong>B</strong>, <strong>AB</strong> (das duas) ou <strong>—</strong> (diferença acima de 5% em relação a ambas).</p>
+<p class="legenda"><em>Tabela 5.2 — Valores sintéticos (u.r.) e proximidade com as origens ajustadas.</em></p>
+<table>
+<thead>
+<tr>
+<th>Dupla</th>
+<th>Fig.</th>
+<th>Média</th>
+<th>Mediana</th>
+<th>DP</th>
+<th>PP</th>
+<th>MDA</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>s19_FA</td>
+<td>5.3</td>
+<td>23,00 (AB)</td>
+<td>22,32 (AB)</td>
+<td>3,28 (—)</td>
+<td>18,88 (B)</td>
+<td>3,98 (A)</td>
+</tr>
+<tr>
+<td>s19_GU</td>
+<td>5.4</td>
+<td>20,51 (—)</td>
+<td>20,43 (—)</td>
+<td>4,42 (—)</td>
+<td>27,27 (A)</td>
+<td>4,00 (A)</td>
+</tr>
+<tr>
+<td>s19_LD</td>
+<td>5.5</td>
+<td>21,24 (—)</td>
+<td>20,81 (—)</td>
+<td>5,77 (—)</td>
+<td>35,17 (—)</td>
+<td>4,38 (A)</td>
+</tr>
+<tr>
+<td>s19_SD</td>
+<td>5.6</td>
+<td>24,16 (—)</td>
+<td>23,85 (—)</td>
+<td>3,26 (—)</td>
+<td>23,27 (B)</td>
+<td>3,54 (A)</td>
+</tr>
+<tr>
+<td>s19_WA</td>
+<td>5.7</td>
+<td>18,06 (—)</td>
+<td>17,42 (—)</td>
+<td>4,57 (A)</td>
+<td>30,52 (—)</td>
+<td>4,10 (A)</td>
+</tr>
+<tr>
+<td>s21_FA</td>
+<td>5.8</td>
+<td>18,75 (AB)</td>
+<td>18,71 (AB)</td>
+<td>1,84 (—)</td>
+<td>9,74 (—)</td>
+<td>2,05 (AB)</td>
+</tr>
+<tr>
+<td>s21_GU</td>
+<td>5.9</td>
+<td>14,73 (A)</td>
+<td>14,47 (A)</td>
+<td>2,22 (—)</td>
+<td>16,47 (—)</td>
+<td>1,84 (A)</td>
+</tr>
+<tr>
+<td>s21_LD</td>
+<td>5.10</td>
+<td>13,25 (AB)</td>
+<td>13,10 (AB)</td>
+<td>1,71 (A)</td>
+<td>10,31 (—)</td>
+<td>1,76 (A)</td>
+</tr>
+<tr>
+<td>s21_SD</td>
+<td>5.11</td>
+<td>14,44 (AB)</td>
+<td>14,15 (AB)</td>
+<td>3,57 (—)</td>
+<td>22,04 (—)</td>
+<td>2,33 (A)</td>
+</tr>
+<tr>
+<td>s21_WA</td>
+<td>5.12</td>
+<td>16,07 (AB)</td>
+<td>15,80 (AB)</td>
+<td>3,07 (—)</td>
+<td>23,88 (B)</td>
+<td>2,89 (AB)</td>
+</tr>
+<tr>
+<td>s22_FA</td>
+<td>5.13</td>
+<td>16,60 (AB)</td>
+<td>16,59 (AB)</td>
+<td>1,46 (—)</td>
+<td>15,34 (—)</td>
+<td>1,49 (A)</td>
+</tr>
+<tr>
+<td>s22_GU</td>
+<td>5.14</td>
+<td>20,43 (AB)</td>
+<td>20,33 (AB)</td>
+<td>2,19 (—)</td>
+<td>15,56 (—)</td>
+<td>2,29 (AB)</td>
+</tr>
+<tr>
+<td>s22_LD</td>
+<td>5.15</td>
+<td>18,37 (—)</td>
+<td>18,00 (—)</td>
+<td>2,75 (—)</td>
+<td>16,72 (—)</td>
+<td>2,20 (AB)</td>
+</tr>
+<tr>
+<td>s22_SD</td>
+<td>5.16</td>
+<td>13,58 (AB)</td>
+<td>13,55 (A)</td>
+<td>1,69 (—)</td>
+<td>11,68 (—)</td>
+<td>1,74 (A)</td>
+</tr>
+<tr>
+<td>s22_WA</td>
+<td>5.17</td>
+<td>14,76 (AB)</td>
+<td>14,70 (AB)</td>
+<td>1,63 (—)</td>
+<td>11,54 (—)</td>
+<td>1,74 (AB)</td>
+</tr>
+</tbody>
+</table>
+<p>O nível do sinal, medido pela média e pela mediana, foi a característica mais bem preservada quando A e B tinham níveis parecidos. A média sintética ficou próxima das duas origens em 9 duplas (s19_FA, s21_FA, s21_LD, s21_SD, s21_WA, s22_FA, s22_GU, s22_SD e s22_WA) e próxima apenas de A em s21_GU. Nas outras 5 duplas (s19_GU, s19_LD, s19_SD, s19_WA e s22_LD), A e B têm níveis bem diferentes, e o sintético fica entre eles, longe de ambos. Em s19_WA, por exemplo, a média sintética foi de 18,06 u.r., contra 26,22 em A e 10,16 em B. A mediana seguiu o mesmo padrão.</p>
+<p>A MDA ficou próxima da de A nas 15 duplas e, em 5 delas, também da de B. Esse resultado é coerente com a construção do sinal: a variação de um registro para o seguinte é dominada pela IMF1, que sempre vem de A. Em s19_WA, por exemplo, a MDA sintética foi de 4,10, próxima da de A (3,94).</p>
+<p>O desvio padrão, por outro lado, ficou diferente das duas origens em 13 duplas. Em nenhum caso ele superou o de ambas: foi menor que os dois em 7 duplas e ficou entre eles nas outras 8. Isso sugere que somar modos de séries diferentes, sem alinhamento entre elas, tende a atenuar a dispersão. A amplitude pico a pico também se afastou das duas origens em 11 duplas, nas quais foi menor que a de A e a de B. Nas demais, ficou entre elas em 3 duplas e acima de ambas em 1. Ela pode diminuir bastante, como em s22_GU (15,56 u.r., contra 21,85 em A e 19,93 em B) e em s22_WA (11,54, contra 12,49 e 19,36), mas também pode aumentar, como em s19_LD (35,17, acima de 25,66 em A e 33,44 em B).</p>
+<p><strong>3. Surgiram valores negativos ou amplitudes fora da faixa das séries reais?</strong></p>
+<p>Nenhum dos 15 sinais sintéticos teve valores negativos ou acima do máximo das duas séries reais da sua dupla. Apenas três valores, em duas duplas, ficaram abaixo do mínimo das séries reais:</p>
+<table>
+<thead>
+<tr>
+<th>Dupla</th>
+<th>Mínimo das séries reais (u.r.)</th>
+<th>Registro (valor sintético, u.r.)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>s19_FA (Fig. 5.3)</td>
+<td>15,556</td>
+<td>154 (14,933)</td>
+</tr>
+<tr>
+<td>s22_SD (Fig. 5.16)</td>
+<td>8,246</td>
+<td>356 (7,533) e 358 (7,641)</td>
+</tr>
+</tbody>
+</table>
+<p>Esses valores foram mantidos, sem nenhum recorte. Como continuam positivos, ainda são amplitudes possíveis, mas mostram que a soma de modos de duas origens pode criar extremos que não existiam em nenhuma delas: quando IMFs de A e de B estão em fase num mesmo trecho, suas oscilações se somam. Manter a saída sem tratamento permite observar esse efeito. As outras 13 duplas ficaram inteiramente dentro da faixa das séries reais.</p>
+<p><strong>4. Quais limitações foram observadas na geração e na comparação?</strong></p>
+<p>A primeira limitação é que o sinal sintético foi gerado a partir de um único par de CSI, o 20, e o comportamento pode ser diferente em outras subportadoras. Além disso, as IMFs são combinadas pela ordem de extração, mas, como a EMD se adapta a cada série, IMFs de mesma ordem em A e em B podem representar oscilações de escalas diferentes. O corte nos primeiros N valores também iguala os comprimentos sem alinhar os movimentos: como a base não anota o instante em que cada movimento ocorre, um evento de A pode acabar somado a um trecho parado de B. No caso de s19, A e B vêm de sessões diferentes e têm níveis muito distintos, de modo que o sintético fica num nível intermediário que não corresponde a nenhuma das duas gravações. A própria EEMD, com 100 ensaios, deixa um ruído residual (erro de fechamento com desvio de cerca de 0,1 u.r.) e apresenta efeitos de borda no início e no fim das séries. Por fim, a análise usa o índice do registro, e não o tempo físico, e as cinco características resumem apenas alguns aspectos do sinal.</p>
+<p>É importante ressaltar que a semelhança visual ou estatística entre os sinais sintéticos e os reais não comprova, por si só, que os sintéticos melhoram o reconhecimento das atividades. Nesta etapa, eles têm finalidade exploratória. Seu eventual uso no treinamento de um classificador, na Parte 2, dependerá da divisão entre treinamento, validação e teste, e apenas gravações de treinamento poderão dar origem a sinais sintéticos.</p>
+<hr />
+<h2>6. Entrega e reprodução</h2>
+<p>O comando <code>python executar_parte_1.py</code> executa as seções 1 a 5 e confere os entregáveis. Na execução final, todos os itens foram conferidos sem divergência:</p>
+<table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Esperado</th>
+<th>Obtido</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>inventario_gravacoes.csv</code></td>
+<td>1.647 linhas</td>
+<td>1.647</td>
+</tr>
+<tr>
+<td><code>selecao_30_gravacoes.csv</code></td>
+<td>30 linhas</td>
+<td>30</td>
+</tr>
+<tr>
+<td><code>caracteristicas_reais.csv</code></td>
+<td>30 linhas</td>
+<td>30</td>
+</tr>
+<tr>
+<td><code>caracteristicas_emd.csv</code></td>
+<td>45 linhas</td>
+<td>45</td>
+</tr>
+<tr>
+<td><code>sinais_sinteticos.npz</code></td>
+<td>15 vetores, cada um com o N da dupla</td>
+<td>15 vetores, com os N da Tabela 5.1</td>
+</tr>
+<tr>
+<td>Figuras</td>
+<td>seções 3, 4 e 5</td>
+<td>5 painéis (seção 3), 5 gráficos (seção 4), 2 decomposições e 15 comparações (seção 5): 27 PNG</td>
+</tr>
+</tbody>
+</table>
+<p>As contagens não incluem o cabeçalho. Como a semente da EEMD é fixa, a execução repetida gera os mesmos arquivos. Os participantes (s19, s21, s22), as atividades (FA, GU, LD, SD, WA), os TXT (<code>caminho_txt</code>) e as duplas (<code>participante_atividade</code>) são identificados da mesma forma no relatório, no código e nos arquivos de resultados.</p>
+<hr />
+<h2>Conclusões e limitações</h2>
+<p>A primeira etapa do trabalho mostrou que a base está íntegra. Foram inventariadas 1.647 gravações de 22 participantes, todas no formato esperado, número que confere com o informado no artigo. A partir desse inventário, a seleção das 30 gravações da equipe (duas por atividade para s19, s21 e s22) foi feita sem nenhum descarte, já que os primeiros TXT de cada pasta eram todos válidos. Na análise das amplitudes, observou-se ainda que os pares 1, 2 e 28 a 38 são constantes ou nulos e, portanto, não trazem informação útil para o reconhecimento das atividades.</p>
+<p>A análise do par 20 indicou que as diferenças entre pessoas e entre sessões de coleta são da mesma ordem ou maiores que as diferenças entre as próprias atividades. O caso mais evidente é o de s19: suas duas gravações de cada atividade vêm de sessões com uma semana de intervalo e diferem muito em nível em quatro das cinco atividades, o que sugere que as condições da sessão pesam tanto quanto o movimento realizado.</p>
+<p>Entre as cinco características calculadas, a média e a amplitude pico a pico (PP) foram as que mais se afastaram entre atividades em valores absolutos, e o desvio padrão, em termos relativos, chegando a dobrar de uma atividade para outra. Já a média das diferenças absolutas (MDA) foi a mais estável. Ainda assim, os valores das cinco características se sobrepõem entre as atividades, de modo que nenhuma delas, isoladamente, é capaz de separar as classes nestas gravações.</p>
+<p>Quanto aos sinais sintéticos, a recombinação de IMFs por EEMD preservou o nível médio quando as gravações A e B tinham níveis parecidos, como nas duplas de s21 e s22, e manteve a MDA em todas as duplas. Por outro lado, o desvio padrão e a PP mudaram na maioria das duplas. Apenas três valores sintéticos ficaram abaixo do mínimo das séries reais de origem, e nenhum foi negativo.</p>
+<p>Esses resultados devem ser lidos à luz de algumas limitações. A análise usou um único par de CSI e 30 gravações de apenas 3 participantes. A base não anota o instante em que cada movimento ocorre, e o corte das séries no tamanho N da dupla não alinha os eventos de A e B. Além disso, as IMFs foram combinadas pela ordem de extração, e foi testada uma única configuração de EEMD. Por esses motivos, os sinais sintéticos devem ser considerados exploratórios: não foi avaliado se eles melhoram o desempenho de um classificador, o que fica como etapa para trabalhos futuros.</p>
+<h2>Referências</h2>
+<ol>
+<li>ARMENTA-GARCIA, J. A. et al. <em>Tools and Methods for Achieving Wi-Fi Sensing in Embedded Devices</em>. Sensors, v. 25, n. 19, art. 6220, 2025. https://doi.org/10.3390/s25196220</li>
+<li>Repositório <em>Embedded_WiFi_Sensing</em> (arquivo <code>Embedded_WiFi_Sensing-main.zip</code> fornecido pelo professor), https://github.com/AlbanyArmenta0711/Embedded_WiFi_Sensing. Utilizados como referência e adaptados: <code>Datasets/Activity</code>, <code>Scripts/CSI.py</code> (função <code>get_amps</code>, cálculo das amplitudes), <code>Scripts/imf_generator.py</code> (EEMD), <code>Scripts/imf_sample_builder.py</code> (alternância de IMFs) e <code>Scripts/dataset_constructor.py</code> (soma das componentes).</li>
+<li>WU, Z.; HUANG, N. E. <em>Ensemble Empirical Mode Decomposition: A Noise-Assisted Data Analysis Method</em>. Advances in Adaptive Data Analysis, v. 1, n. 1, p. 1–41, 2009. https://doi.org/10.1142/S1793536909000047</li>
+<li>LASZUK, D. <em>PyEMD: Python implementation of Empirical Mode Decomposition</em> (pacote EMD-signal 1.6.4). https://github.com/laszukdawid/PyEMD</li>
+</ol>
+<hr />
+<h2>Anexo A — Características das 30 séries reais completas (par 20)</h2>
+<p>Valores em u.r., com 4 casas decimais. A coluna "Ordem" é a <code>ordem_selecao</code> (1 = gravação A, 2 = gravação B na seção 5). Caminhos relativos a <code>Datasets/Activity/</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Participante</th>
+<th>Atividade</th>
+<th>Ordem</th>
+<th>TXT</th>
+<th>N</th>
+<th>Média</th>
+<th>Mediana</th>
+<th>DP</th>
+<th>PP</th>
+<th>MDA</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>s19</td>
+<td>FA</td>
+<td>1</td>
+<td>FA/s19/csi_data_1724809062.txt</td>
+<td>990</td>
+<td>23,9887</td>
+<td>22,8254</td>
+<td>3,8511</td>
+<td>21,4437</td>
+<td>3,9338</td>
+</tr>
+<tr>
+<td>s19</td>
+<td>FA</td>
+<td>2</td>
+<td>FA/s19/csi_data_1725413912.txt</td>
+<td>993</td>
+<td>22,1087</td>
+<td>21,9317</td>
+<td>2,3733</td>
+<td>19,2078</td>
+<td>2,0042</td>
+</tr>
+<tr>
+<td>s19</td>
+<td>GU</td>
+<td>1</td>
+<td>GU/s19/csi_data_1724809846.txt</td>
+<td>985</td>
+<td>27,5205</td>
+<td>26,2488</td>
+<td>4,1480</td>
+<td>26,0841</td>
+<td>3,9586</td>
+</tr>
+<tr>
+<td>s19</td>
+<td>GU</td>
+<td>2</td>
+<td>GU/s19/csi_data_1725414992.txt</td>
+<td>983</td>
+<td>13,6438</td>
+<td>13,6015</td>
+<td>5,5715</td>
+<td>35,7771</td>
+<td>2,9486</td>
+</tr>
+<tr>
+<td>s19</td>
+<td>LD</td>
+<td>1</td>
+<td>LD/s19/csi_data_1724809773.txt</td>
+<td>990</td>
+<td>27,9984</td>
+<td>27,0093</td>
+<td>4,4055</td>
+<td>25,6583</td>
+<td>4,3685</td>
+</tr>
+<tr>
+<td>s19</td>
+<td>LD</td>
+<td>2</td>
+<td>LD/s19/csi_data_1725414942.txt</td>
+<td>982</td>
+<td>14,6378</td>
+<td>13,0000</td>
+<td>8,4517</td>
+<td>33,4384</td>
+<td>2,5364</td>
+</tr>
+<tr>
+<td>s19</td>
+<td>SD</td>
+<td>1</td>
+<td>SD/s19/csi_data_1724809477.txt</td>
+<td>986</td>
+<td>27,8232</td>
+<td>27,2029</td>
+<td>3,8349</td>
+<td>25,2761</td>
+<td>3,5504</td>
+</tr>
+<tr>
+<td>s19</td>
+<td>SD</td>
+<td>2</td>
+<td>SD/s19/csi_data_1725413034.txt</td>
+<td>996</td>
+<td>20,4828</td>
+<td>20,2485</td>
+<td>2,6704</td>
+<td>24,2973</td>
+<td>2,0561</td>
+</tr>
+<tr>
+<td>s19</td>
+<td>WA</td>
+<td>1</td>
+<td>WA/s19/csi_data_1724809318.txt</td>
+<td>987</td>
+<td>26,2471</td>
+<td>25,4558</td>
+<td>4,4152</td>
+<td>26,3188</td>
+<td>3,9571</td>
+</tr>
+<tr>
+<td>s19</td>
+<td>WA</td>
+<td>2</td>
+<td>WA/s19/csi_data_1725416650.txt</td>
+<td>977</td>
+<td>10,1588</td>
+<td>9,2195</td>
+<td>5,5213</td>
+<td>35,3836</td>
+<td>3,3863</td>
+</tr>
+<tr>
+<td>s21</td>
+<td>FA</td>
+<td>1</td>
+<td>FA/s21/csi_data_1726020381.txt</td>
+<td>991</td>
+<td>18,8784</td>
+<td>18,6011</td>
+<td>1,9570</td>
+<td>11,4840</td>
+<td>2,0872</td>
+</tr>
+<tr>
+<td>s21</td>
+<td>FA</td>
+<td>2</td>
+<td>FA/s21/csi_data_1726020451.txt</td>
+<td>991</td>
+<td>18,6641</td>
+<td>18,3848</td>
+<td>2,0337</td>
+<td>12,4913</td>
+<td>2,0823</td>
+</tr>
+<tr>
+<td>s21</td>
+<td>GU</td>
+<td>1</td>
+<td>GU/s21/csi_data_1726021903.txt</td>
+<td>985</td>
+<td>15,1161</td>
+<td>14,8661</td>
+<td>2,4400</td>
+<td>23,5606</td>
+<td>1,8863</td>
+</tr>
+<tr>
+<td>s21</td>
+<td>GU</td>
+<td>2</td>
+<td>GU/s21/csi_data_1726022026.txt</td>
+<td>989</td>
+<td>13,6844</td>
+<td>13,6015</td>
+<td>2,5180</td>
+<td>17,5610</td>
+<td>1,9475</td>
+</tr>
+<tr>
+<td>s21</td>
+<td>LD</td>
+<td>1</td>
+<td>LD/s21/csi_data_1726021848.txt</td>
+<td>988</td>
+<td>13,1160</td>
+<td>12,8062</td>
+<td>1,7969</td>
+<td>11,3054</td>
+<td>1,7349</td>
+</tr>
+<tr>
+<td>s21</td>
+<td>LD</td>
+<td>2</td>
+<td>LD/s21/csi_data_1726021977.txt</td>
+<td>986</td>
+<td>13,4453</td>
+<td>13,1529</td>
+<td>2,0562</td>
+<td>13,9754</td>
+<td>1,9209</td>
+</tr>
+<tr>
+<td>s21</td>
+<td>SD</td>
+<td>1</td>
+<td>SD/s21/csi_data_1726019371.txt</td>
+<td>942</td>
+<td>14,9231</td>
+<td>14,5602</td>
+<td>3,2536</td>
+<td>27,4456</td>
+<td>2,3458</td>
+</tr>
+<tr>
+<td>s21</td>
+<td>SD</td>
+<td>2</td>
+<td>SD/s21/csi_data_1726019436.txt</td>
+<td>967</td>
+<td>14,1565</td>
+<td>14,4222</td>
+<td>4,7259</td>
+<td>29,0167</td>
+<td>2,1910</td>
+</tr>
+<tr>
+<td>s21</td>
+<td>WA</td>
+<td>1</td>
+<td>WA/s21/csi_data_1726018420.txt</td>
+<td>983</td>
+<td>16,2690</td>
+<td>16,0000</td>
+<td>3,5307</td>
+<td>27,7805</td>
+<td>2,9384</td>
+</tr>
+<tr>
+<td>s21</td>
+<td>WA</td>
+<td>2</td>
+<td>WA/s21/csi_data_1726018540.txt</td>
+<td>980</td>
+<td>15,8210</td>
+<td>15,5242</td>
+<td>3,3639</td>
+<td>23,7996</td>
+<td>2,7861</td>
+</tr>
+<tr>
+<td>s22</td>
+<td>FA</td>
+<td>1</td>
+<td>FA/s22/csi_data_1726027482.txt</td>
+<td>969</td>
+<td>16,5907</td>
+<td>16,5529</td>
+<td>1,7519</td>
+<td>18,8667</td>
+<td>1,5210</td>
+</tr>
+<tr>
+<td>s22</td>
+<td>FA</td>
+<td>2</td>
+<td>FA/s22/csi_data_1726027536.txt</td>
+<td>978</td>
+<td>16,6016</td>
+<td>16,5529</td>
+<td>1,2870</td>
+<td>16,3019</td>
+<td>1,3145</td>
+</tr>
+<tr>
+<td>s22</td>
+<td>GU</td>
+<td>1</td>
+<td>GU/s22/csi_data_1726028622.txt</td>
+<td>990</td>
+<td>20,8757</td>
+<td>20,8087</td>
+<td>2,5614</td>
+<td>21,8492</td>
+<td>2,2644</td>
+</tr>
+<tr>
+<td>s22</td>
+<td>GU</td>
+<td>2</td>
+<td>GU/s22/csi_data_1726028744.txt</td>
+<td>994</td>
+<td>20,0847</td>
+<td>20,1246</td>
+<td>2,5169</td>
+<td>19,9326</td>
+<td>2,3600</td>
+</tr>
+<tr>
+<td>s22</td>
+<td>LD</td>
+<td>1</td>
+<td>LD/s22/csi_data_1726028574.txt</td>
+<td>998</td>
+<td>16,4949</td>
+<td>15,6525</td>
+<td>3,8262</td>
+<td>20,1678</td>
+<td>2,1832</td>
+</tr>
+<tr>
+<td>s22</td>
+<td>LD</td>
+<td>2</td>
+<td>LD/s22/csi_data_1726028694.txt</td>
+<td>996</td>
+<td>20,2319</td>
+<td>20,1246</td>
+<td>2,5063</td>
+<td>20,4746</td>
+<td>2,2364</td>
+</tr>
+<tr>
+<td>s22</td>
+<td>SD</td>
+<td>1</td>
+<td>SD/s22/csi_data_1726026566.txt</td>
+<td>985</td>
+<td>13,9721</td>
+<td>13,6015</td>
+<td>1,7813</td>
+<td>13,7765</td>
+<td>1,7664</td>
+</tr>
+<tr>
+<td>s22</td>
+<td>SD</td>
+<td>2</td>
+<td>SD/s22/csi_data_1726026625.txt</td>
+<td>988</td>
+<td>13,0456</td>
+<td>12,6491</td>
+<td>2,1208</td>
+<td>16,9515</td>
+<td>1,6500</td>
+</tr>
+<tr>
+<td>s22</td>
+<td>WA</td>
+<td>1</td>
+<td>WA/s22/csi_data_1726025695.txt</td>
+<td>989</td>
+<td>14,7586</td>
+<td>14,7648</td>
+<td>1,8140</td>
+<td>12,4891</td>
+<td>1,7685</td>
+</tr>
+<tr>
+<td>s22</td>
+<td>WA</td>
+<td>2</td>
+<td>WA/s22/csi_data_1726025760.txt</td>
+<td>987</td>
+<td>14,7212</td>
+<td>14,7648</td>
+<td>1,8617</td>
+<td>19,3607</td>
+<td>1,7575</td>
+</tr>
+</tbody>
+</table>
+<h2>Anexo B — Características das 45 séries da comparação por EEMD</h2>
+<p>Valores em u.r., com 4 casas decimais, calculados com os mesmos N valores nas três séries de cada dupla. Os TXT de A e B de cada dupla estão na Tabela 5.1 e em <code>caracteristicas_emd.csv</code>.</p>
+<table>
+<thead>
+<tr>
+<th>id_dupla</th>
+<th>Tipo</th>
+<th>N</th>
+<th>Média</th>
+<th>Mediana</th>
+<th>DP</th>
+<th>PP</th>
+<th>MDA</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>s19_FA</td>
+<td>real_A</td>
+<td>990</td>
+<td>23,9887</td>
+<td>22,8254</td>
+<td>3,8511</td>
+<td>21,4437</td>
+<td>3,9338</td>
+</tr>
+<tr>
+<td>s19_FA</td>
+<td>real_B</td>
+<td>990</td>
+<td>22,1132</td>
+<td>21,9317</td>
+<td>2,3754</td>
+<td>19,2078</td>
+<td>2,0076</td>
+</tr>
+<tr>
+<td>s19_FA</td>
+<td>sintetico</td>
+<td>990</td>
+<td>22,9988</td>
+<td>22,3193</td>
+<td>3,2824</td>
+<td>18,8806</td>
+<td>3,9827</td>
+</tr>
+<tr>
+<td>s19_GU</td>
+<td>real_A</td>
+<td>983</td>
+<td>27,5127</td>
+<td>26,2488</td>
+<td>4,1486</td>
+<td>26,0841</td>
+<td>3,9657</td>
+</tr>
+<tr>
+<td>s19_GU</td>
+<td>real_B</td>
+<td>983</td>
+<td>13,6438</td>
+<td>13,6015</td>
+<td>5,5715</td>
+<td>35,7771</td>
+<td>2,9486</td>
+</tr>
+<tr>
+<td>s19_GU</td>
+<td>sintetico</td>
+<td>983</td>
+<td>20,5118</td>
+<td>20,4305</td>
+<td>4,4162</td>
+<td>27,2749</td>
+<td>4,0005</td>
+</tr>
+<tr>
+<td>s19_LD</td>
+<td>real_A</td>
+<td>982</td>
+<td>28,0028</td>
+<td>27,0000</td>
+<td>4,4218</td>
+<td>25,6583</td>
+<td>4,3835</td>
+</tr>
+<tr>
+<td>s19_LD</td>
+<td>real_B</td>
+<td>982</td>
+<td>14,6378</td>
+<td>13,0000</td>
+<td>8,4517</td>
+<td>33,4384</td>
+<td>2,5364</td>
+</tr>
+<tr>
+<td>s19_LD</td>
+<td>sintetico</td>
+<td>982</td>
+<td>21,2416</td>
+<td>20,8142</td>
+<td>5,7672</td>
+<td>35,1741</td>
+<td>4,3812</td>
+</tr>
+<tr>
+<td>s19_SD</td>
+<td>real_A</td>
+<td>986</td>
+<td>27,8232</td>
+<td>27,2029</td>
+<td>3,8349</td>
+<td>25,2761</td>
+<td>3,5504</td>
+</tr>
+<tr>
+<td>s19_SD</td>
+<td>real_B</td>
+<td>986</td>
+<td>20,4919</td>
+<td>20,2485</td>
+<td>2,6785</td>
+<td>24,2973</td>
+<td>2,0567</td>
+</tr>
+<tr>
+<td>s19_SD</td>
+<td>sintetico</td>
+<td>986</td>
+<td>24,1593</td>
+<td>23,8511</td>
+<td>3,2628</td>
+<td>23,2743</td>
+<td>3,5404</td>
+</tr>
+<tr>
+<td>s19_WA</td>
+<td>real_A</td>
+<td>977</td>
+<td>26,2246</td>
+<td>25,3180</td>
+<td>4,4108</td>
+<td>26,3188</td>
+<td>3,9441</td>
+</tr>
+<tr>
+<td>s19_WA</td>
+<td>real_B</td>
+<td>977</td>
+<td>10,1588</td>
+<td>9,2195</td>
+<td>5,5213</td>
+<td>35,3836</td>
+<td>3,3863</td>
+</tr>
+<tr>
+<td>s19_WA</td>
+<td>sintetico</td>
+<td>977</td>
+<td>18,0570</td>
+<td>17,4229</td>
+<td>4,5680</td>
+<td>30,5238</td>
+<td>4,1045</td>
+</tr>
+<tr>
+<td>s21_FA</td>
+<td>real_A</td>
+<td>991</td>
+<td>18,8784</td>
+<td>18,6011</td>
+<td>1,9570</td>
+<td>11,4840</td>
+<td>2,0872</td>
+</tr>
+<tr>
+<td>s21_FA</td>
+<td>real_B</td>
+<td>991</td>
+<td>18,6641</td>
+<td>18,3848</td>
+<td>2,0337</td>
+<td>12,4913</td>
+<td>2,0823</td>
+</tr>
+<tr>
+<td>s21_FA</td>
+<td>sintetico</td>
+<td>991</td>
+<td>18,7509</td>
+<td>18,7096</td>
+<td>1,8389</td>
+<td>9,7418</td>
+<td>2,0461</td>
+</tr>
+<tr>
+<td>s21_GU</td>
+<td>real_A</td>
+<td>985</td>
+<td>15,1161</td>
+<td>14,8661</td>
+<td>2,4400</td>
+<td>23,5606</td>
+<td>1,8863</td>
+</tr>
+<tr>
+<td>s21_GU</td>
+<td>real_B</td>
+<td>985</td>
+<td>13,6820</td>
+<td>13,6015</td>
+<td>2,5191</td>
+<td>17,5610</td>
+<td>1,9504</td>
+</tr>
+<tr>
+<td>s21_GU</td>
+<td>sintetico</td>
+<td>985</td>
+<td>14,7337</td>
+<td>14,4713</td>
+<td>2,2203</td>
+<td>16,4730</td>
+<td>1,8390</td>
+</tr>
+<tr>
+<td>s21_LD</td>
+<td>real_A</td>
+<td>986</td>
+<td>13,1187</td>
+<td>12,9031</td>
+<td>1,7977</td>
+<td>11,3054</td>
+<td>1,7367</td>
+</tr>
+<tr>
+<td>s21_LD</td>
+<td>real_B</td>
+<td>986</td>
+<td>13,4453</td>
+<td>13,1529</td>
+<td>2,0562</td>
+<td>13,9754</td>
+<td>1,9209</td>
+</tr>
+<tr>
+<td>s21_LD</td>
+<td>sintetico</td>
+<td>986</td>
+<td>13,2479</td>
+<td>13,0955</td>
+<td>1,7109</td>
+<td>10,3072</td>
+<td>1,7613</td>
+</tr>
+<tr>
+<td>s21_SD</td>
+<td>real_A</td>
+<td>942</td>
+<td>14,9231</td>
+<td>14,5602</td>
+<td>3,2536</td>
+<td>27,4456</td>
+<td>2,3458</td>
+</tr>
+<tr>
+<td>s21_SD</td>
+<td>real_B</td>
+<td>942</td>
+<td>14,1782</td>
+<td>14,5602</td>
+<td>4,7803</td>
+<td>29,0167</td>
+<td>2,2008</td>
+</tr>
+<tr>
+<td>s21_SD</td>
+<td>sintetico</td>
+<td>942</td>
+<td>14,4423</td>
+<td>14,1487</td>
+<td>3,5694</td>
+<td>22,0428</td>
+<td>2,3261</td>
+</tr>
+<tr>
+<td>s21_WA</td>
+<td>real_A</td>
+<td>980</td>
+<td>16,2678</td>
+<td>16,0000</td>
+<td>3,5354</td>
+<td>27,7805</td>
+<td>2,9428</td>
+</tr>
+<tr>
+<td>s21_WA</td>
+<td>real_B</td>
+<td>980</td>
+<td>15,8210</td>
+<td>15,5242</td>
+<td>3,3639</td>
+<td>23,7996</td>
+<td>2,7861</td>
+</tr>
+<tr>
+<td>s21_WA</td>
+<td>sintetico</td>
+<td>980</td>
+<td>16,0704</td>
+<td>15,7974</td>
+<td>3,0737</td>
+<td>23,8821</td>
+<td>2,8928</td>
+</tr>
+<tr>
+<td>s22_FA</td>
+<td>real_A</td>
+<td>969</td>
+<td>16,5907</td>
+<td>16,5529</td>
+<td>1,7519</td>
+<td>18,8667</td>
+<td>1,5210</td>
+</tr>
+<tr>
+<td>s22_FA</td>
+<td>real_B</td>
+<td>969</td>
+<td>16,6095</td>
+<td>16,5529</td>
+<td>1,2852</td>
+<td>16,3019</td>
+<td>1,3140</td>
+</tr>
+<tr>
+<td>s22_FA</td>
+<td>sintetico</td>
+<td>969</td>
+<td>16,5958</td>
+<td>16,5853</td>
+<td>1,4579</td>
+<td>15,3406</td>
+<td>1,4897</td>
+</tr>
+<tr>
+<td>s22_GU</td>
+<td>real_A</td>
+<td>990</td>
+<td>20,8757</td>
+<td>20,8087</td>
+<td>2,5614</td>
+<td>21,8492</td>
+<td>2,2644</td>
+</tr>
+<tr>
+<td>s22_GU</td>
+<td>real_B</td>
+<td>990</td>
+<td>20,0582</td>
+<td>20,1246</td>
+<td>2,4679</td>
+<td>19,9326</td>
+<td>2,3582</td>
+</tr>
+<tr>
+<td>s22_GU</td>
+<td>sintetico</td>
+<td>990</td>
+<td>20,4331</td>
+<td>20,3276</td>
+<td>2,1931</td>
+<td>15,5612</td>
+<td>2,2868</td>
+</tr>
+<tr>
+<td>s22_LD</td>
+<td>real_A</td>
+<td>996</td>
+<td>16,4856</td>
+<td>15,6525</td>
+<td>3,8243</td>
+<td>20,1678</td>
+<td>2,1870</td>
+</tr>
+<tr>
+<td>s22_LD</td>
+<td>real_B</td>
+<td>996</td>
+<td>20,2319</td>
+<td>20,1246</td>
+<td>2,5063</td>
+<td>20,4746</td>
+<td>2,2364</td>
+</tr>
+<tr>
+<td>s22_LD</td>
+<td>sintetico</td>
+<td>996</td>
+<td>18,3707</td>
+<td>17,9997</td>
+<td>2,7481</td>
+<td>16,7234</td>
+<td>2,2045</td>
+</tr>
+<tr>
+<td>s22_SD</td>
+<td>real_A</td>
+<td>985</td>
+<td>13,9721</td>
+<td>13,6015</td>
+<td>1,7813</td>
+<td>13,7765</td>
+<td>1,7664</td>
+</tr>
+<tr>
+<td>s22_SD</td>
+<td>real_B</td>
+<td>985</td>
+<td>13,0472</td>
+<td>12,6491</td>
+<td>2,1238</td>
+<td>16,9515</td>
+<td>1,6531</td>
+</tr>
+<tr>
+<td>s22_SD</td>
+<td>sintetico</td>
+<td>985</td>
+<td>13,5751</td>
+<td>13,5512</td>
+<td>1,6921</td>
+<td>11,6794</td>
+<td>1,7449</td>
+</tr>
+<tr>
+<td>s22_WA</td>
+<td>real_A</td>
+<td>987</td>
+<td>14,7556</td>
+<td>14,7648</td>
+<td>1,8108</td>
+<td>12,4891</td>
+<td>1,7642</td>
+</tr>
+<tr>
+<td>s22_WA</td>
+<td>real_B</td>
+<td>987</td>
+<td>14,7212</td>
+<td>14,7648</td>
+<td>1,8617</td>
+<td>19,3607</td>
+<td>1,7575</td>
+</tr>
+<tr>
+<td>s22_WA</td>
+<td>sintetico</td>
+<td>987</td>
+<td>14,7624</td>
+<td>14,6998</td>
+<td>1,6319</td>
+<td>11,5387</td>
+<td>1,7355</td>
+</tr>
+</tbody>
+</table></body></html>
